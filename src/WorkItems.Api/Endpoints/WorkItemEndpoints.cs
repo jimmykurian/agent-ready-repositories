@@ -18,6 +18,14 @@ internal static class WorkItemEndpoints
             .WithName("GetWorkItem")
             .WithSummary("Returns one work item by ID.");
 
+        group.MapPost("/{id:guid}/complete", CompleteAsync)
+            .WithName("CompleteWorkItem")
+            .WithSummary("Completes a work item.")
+            .WithDescription(
+                "Marks an open work item as completed and records the UTC " +
+                "completion time. Idempotent: an already completed item is " +
+                "returned unchanged with its original completion time.");
+
         group.MapGet("/", ListAsync)
             .WithName("ListWorkItems")
             .WithSummary("Lists work items, oldest first.");
@@ -53,6 +61,21 @@ internal static class WorkItemEndpoints
             CancellationToken cancellationToken)
     {
         var result = await service.GetAsync(id, cancellationToken);
+
+        return result.IsSuccess
+            ? TypedResults.Ok(result.Value!)
+            : TypedResults.Problem(
+                detail: result.Error!.Message,
+                statusCode: StatusCodes.Status404NotFound);
+    }
+
+    private static async Task<Results<Ok<WorkItemResponse>, ProblemHttpResult>>
+        CompleteAsync(
+            Guid id,
+            IWorkItemService service,
+            CancellationToken cancellationToken)
+    {
+        var result = await service.CompleteAsync(id, cancellationToken);
 
         return result.IsSuccess
             ? TypedResults.Ok(result.Value!)

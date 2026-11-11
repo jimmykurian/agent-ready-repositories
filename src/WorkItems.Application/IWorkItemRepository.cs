@@ -12,4 +12,10 @@ public interface IWorkItemRepository
     Task<WorkItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<WorkItem>> ListAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Saves changes made to a work item returned by
+    /// <see cref="GetByIdAsync"/>.
+    /// </summary>
+    Task UpdateAsync(WorkItem workItem, CancellationToken cancellationToken);
 }

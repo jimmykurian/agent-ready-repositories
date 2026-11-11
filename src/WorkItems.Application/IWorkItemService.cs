@@ -13,6 +13,14 @@ public interface IWorkItemService
         Guid id,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Completes a work item. Idempotent: an already completed item is
+    /// returned unchanged.
+    /// </summary>
+    Task<ServiceResult<WorkItemResponse>> CompleteAsync(
+        Guid id,
+        CancellationToken cancellationToken);
+
     Task<IReadOnlyList<WorkItemResponse>> ListAsync(
         CancellationToken cancellationToken);
 }

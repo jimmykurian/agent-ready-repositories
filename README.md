@@ -72,10 +72,16 @@ The API listens on `http://localhost:5080`.
 | GET | `/health` | 200 `Healthy` | 503 if the database is unreachable |
 | POST | `/work-items` | 201 with the item and a `Location` header | 400 if the title is blank or over 200 characters, or the body is not valid JSON |
 | GET | `/work-items/{id}` | 200 with the item | 404 if the ID is unknown |
+| POST | `/work-items/{id}/complete` | 200 with the item; `status` is `Completed` and `completedAtUtc` is set. No request body | 404 if the ID is unknown |
 | GET | `/work-items` | 200 with an array, oldest first | |
 | GET | `/openapi/v1.json` | 200 OpenAPI document | |
 
 Errors are `application/problem+json` (RFC 9457).
+
+Completing is idempotent. Completing an item that is already completed
+returns 200 with the item unchanged, so `completedAtUtc` keeps the time
+of the first completion and a retry is safe. The reasoning is in
+`docs/DECISIONS.md`, D11.
 
 ### Sample request and response
 

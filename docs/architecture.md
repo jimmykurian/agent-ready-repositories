@@ -58,5 +58,8 @@ One table, `work_items`:
 | `created_at_utc` | `timestamptz` | Required, indexed |
 | `completed_at_utc` | `timestamptz` | Null until completed |
 
-The baseline never sets `Completed` or `completed_at_utc`. Completing a
-work item is the feature the article adds.
+`POST /work-items/{id}/complete` sets `Completed` and `completed_at_utc`.
+The rule lives in `WorkItem.Complete`; `WorkItemService.CompleteAsync`
+loads the item, calls it with the time from `TimeProvider`, and saves
+through `IWorkItemRepository.UpdateAsync`. The columns were already in
+`InitialCreate`, so the feature needed no migration.

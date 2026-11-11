@@ -15,6 +15,15 @@ Content-Type: application/json
 ### Get the work item just created
 GET {{baseUrl}}/work-items/{{create.response.body.id}}
 
+### Complete the work item just created (200; no request body)
+POST {{baseUrl}}/work-items/{{create.response.body.id}}/complete
+
+### Complete it again: still 200, completedAtUtc is unchanged
+POST {{baseUrl}}/work-items/{{create.response.body.id}}/complete
+
+### Complete an unknown ID returns 404
+POST {{baseUrl}}/work-items/00000000-0000-0000-0000-000000000001/complete
+
 ### List work items
 GET {{baseUrl}}/work-items
 

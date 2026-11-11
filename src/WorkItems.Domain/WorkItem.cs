@@ -58,4 +58,25 @@ public sealed class WorkItem
             UtcTimestamp.From(now),
             completedAtUtc: null);
     }
+
+    /// <summary>
+    /// Completes an open work item at <paramref name="now"/>. Completing
+    /// is idempotent: an already completed item keeps its original
+    /// completion time.
+    /// </summary>
+    /// <returns>
+    /// <see langword="true"/> if the item changed; <see langword="false"/>
+    /// if it was already completed.
+    /// </returns>
+    public bool Complete(DateTimeOffset now)
+    {
+        if (Status == WorkItemStatus.Completed)
+        {
+            return false;
+        }
+
+        Status = WorkItemStatus.Completed;
+        CompletedAtUtc = UtcTimestamp.From(now);
+        return true;
+    }
 }

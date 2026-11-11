@@ -165,6 +165,98 @@ public sealed class WorkItemEndpointsTests(WorkItemsApiFactory factory)
 
         Assert.Contains(items!, item => item.Id == created!.Id);
     }
+
+    [Fact]
+    public async Task Complete_an_open_item_returns_200_with_the_completed_item()
+    {
+        var created = await CreateAsync("Finish the draft");
+        var earliest = TimeProvider.System.GetUtcNow().AddMinutes(-1);
+
+        var response = await CompleteAsync(created.Id);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var completed = await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+        Assert.NotNull(completed);
+        Assert.Equal(created.Id, completed.Id);
+        Assert.Equal(created.Title, completed.Title);
+        Assert.Equal(created.CreatedAtUtc, completed.CreatedAtUtc);
+        Assert.Equal("Completed", completed.Status);
+        Assert.NotNull(completed.CompletedAtUtc);
+        Assert.Equal(TimeSpan.Zero, completed.CompletedAtUtc.Value.Offset);
+        Assert.InRange(
+            completed.CompletedAtUtc.Value,
+            earliest,
+            TimeProvider.System.GetUtcNow().AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task Completed_item_can_be_read_back_unchanged()
+    {
+        var created = await CreateAsync("Persist the completion");
+        var response = await CompleteAsync(created.Id);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var completed = await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+
+        var fetched = await _client.GetFromJsonAsync<WorkItemResponse>(
+            new Uri($"/work-items/{created.Id}", UriKind.Relative), Cancel);
+
+        Assert.Equal(completed, fetched);
+        Assert.Equal("Completed", fetched!.Status);
+        Assert.NotNull(fetched.CompletedAtUtc);
+    }
+
+    [Fact]
+    public async Task Complete_an_already_completed_item_returns_200_and_keeps_the_first_timestamp()
+    {
+        var created = await CreateAsync("Complete me twice");
+        var firstResponse = await CompleteAsync(created.Id);
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+        var first = await firstResponse.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+
+        var secondResponse = await CompleteAsync(created.Id);
+
+        Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
+        var second = await secondResponse.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+        Assert.Equal(first, second);
+        Assert.NotNull(second!.CompletedAtUtc);
+    }
+
+    [Fact]
+    public async Task Complete_with_an_unknown_id_returns_a_404_problem_response()
+    {
+        var response = await CompleteAsync(Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Complete_with_an_id_that_is_not_a_guid_returns_404()
+    {
+        var response = await _client.PostAsync(
+            new Uri("/work-items/not-a-guid/complete", UriKind.Relative),
+            content: null,
+            Cancel);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OpenApi_document_lists_the_complete_route()
+    {
+        var document = await _client.GetStringAsync(
+            new Uri("/openapi/v1.json", UriKind.Relative), Cancel);
+
+        Assert.Contains(
+            "\"/work-items/{id}/complete\"", document, StringComparison.Ordinal);
+    }
+
     private async Task<WorkItemResponse> CreateAsync(string title)
     {
         var response = await _client.PostAsJsonAsync(
@@ -176,4 +268,10 @@ public sealed class WorkItemEndpointsTests(WorkItemsApiFactory factory)
         return (await response.Content
             .ReadFromJsonAsync<WorkItemResponse>(Cancel))!;
     }
+
+    private Task<HttpResponseMessage> CompleteAsync(Guid id) =>
+        _client.PostAsync(
+            new Uri($"/work-items/{id}/complete", UriKind.Relative),
+            content: null,
+            Cancel);
 }

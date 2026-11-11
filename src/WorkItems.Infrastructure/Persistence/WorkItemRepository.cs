@@ -28,4 +28,18 @@ internal sealed class WorkItemRepository(WorkItemsDbContext dbContext)
             .OrderBy(workItem => workItem.CreatedAtUtc)
             .ThenBy(workItem => workItem.Id)
             .ToListAsync(cancellationToken);
+
+    public async Task UpdateAsync(
+        WorkItem workItem,
+        CancellationToken cancellationToken)
+    {
+        // An item loaded by GetByIdAsync is already tracked, so only its
+        // changed columns are written. Attach anything else as modified.
+        if (dbContext.Entry(workItem).State == EntityState.Detached)
+        {
+            dbContext.WorkItems.Update(workItem);
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }

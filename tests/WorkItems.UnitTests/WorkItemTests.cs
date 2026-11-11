@@ -68,4 +68,55 @@ public sealed class WorkItemTests
         Assert.Equal(TimeSpan.Zero, workItem.CreatedAtUtc.Offset);
         Assert.Equal(local, workItem.CreatedAtUtc);
     }
+
+    [Fact]
+    public void Complete_marks_an_open_item_completed_at_the_given_time()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+        var completedAt = Now.AddHours(2);
+
+        var changed = workItem.Complete(completedAt);
+
+        Assert.True(changed);
+        Assert.Equal(WorkItemStatus.Completed, workItem.Status);
+        Assert.Equal(completedAt, workItem.CompletedAtUtc);
+        Assert.Equal(Now, workItem.CreatedAtUtc);
+    }
+
+    [Fact]
+    public void Complete_stores_the_completion_time_in_utc()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+        var local = new DateTimeOffset(
+            2026, 11, 11, 6, 30, 0, TimeSpan.FromHours(-5));
+
+        workItem.Complete(local);
+
+        Assert.Equal(TimeSpan.Zero, workItem.CompletedAtUtc!.Value.Offset);
+        Assert.Equal(local, workItem.CompletedAtUtc);
+    }
+
+    [Fact]
+    public void Complete_truncates_the_completion_time_to_microseconds()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+
+        workItem.Complete(Now.AddTicks(15));
+
+        Assert.Equal(Now.AddTicks(10), workItem.CompletedAtUtc);
+    }
+
+    [Fact]
+    public void Complete_keeps_the_first_completion_time_when_repeated()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+        var firstCompletedAt = Now.AddHours(1);
+        workItem.Complete(firstCompletedAt);
+
+        var changed = workItem.Complete(Now.AddHours(5));
+
+        Assert.False(changed);
+        Assert.Equal(WorkItemStatus.Completed, workItem.Status);
+        Assert.Equal(firstCompletedAt, workItem.CompletedAtUtc);
+    }
 }
