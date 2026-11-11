@@ -120,3 +120,15 @@ Full test suites; an architecture rule that only `Program.cs` may use
 Infrastructure; analyzer, dependency-audit and secret-scan enforcement;
 GitHub Actions; `docs/validation-matrix.md`; the recorded fail-then-fix
 cycle; the completion feature through Claude Code with a real transcript.
+
+### Fresh-clone result
+
+Clone of commit `7e300ae` in a temporary directory, offline restore:
+tool restore succeeded; `dotnet build` 0 warnings, 0 errors;
+`dotnet format --verify-no-changes` exit code 0; `dotnet test` total 20,
+failed 0, succeeded 20, skipped 0. The clone's working tree stayed clean.
+
+### Baseline
+
+Tag `baseline-v1` (signed) marks the state before the completion
+endpoint. `git checkout baseline-v1` reproduces it.
