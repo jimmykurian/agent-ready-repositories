@@ -1,0 +1,16 @@
+$ git apply -R docs/evidence/boundary-violation.patch
+$ dotnet build
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+$ dotnet test --project tests/WorkItems.ArchitectureTests
+Running tests from tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|arm64)
+tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|arm64) passed (1s 929ms)
+
+Test run summary: Passed!
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 2s 762ms

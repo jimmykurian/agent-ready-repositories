@@ -37,14 +37,14 @@ WorkItems.Api  ──────────────►  WorkItems.Applicat
 | Application does not depend on Infrastructure or Api | `LayerDependencyTests.Application_does_not_depend_on_Infrastructure_or_Api` | enforced |
 | Domain and Application do not use EF Core or Npgsql | `LayerDependencyTests.Domain_and_Application_do_not_depend_on_EF_Core` | enforced |
 | Project references also make the first two impossible to compile | `.csproj` `ProjectReference` items | enforced by the compiler |
-| Endpoints do not use `WorkItemsDbContext` or Infrastructure types; only `Program.cs` does | none yet | **guidance only**, planned for Phase 2 |
+| Endpoints do not use `WorkItemsDbContext` or Infrastructure types; only `Program.cs` does | `LayerDependencyTests.Only_Program_in_Api_depends_on_Infrastructure` and `Only_Program_in_Api_depends_on_EF_Core` | enforced |
 | Title is required and at most 200 characters | `WorkItemTests`, `WorkItemEndpointsTests.Create_with_a_blank_title_returns_400` | enforced |
 | Unknown ID returns 404 | `WorkItemEndpointsTests.Get_with_an_unknown_id_returns_404` | enforced |
 | Timestamps are stored in UTC | `WorkItemTests.Create_stores_the_creation_time_in_utc` | enforced |
-| No warnings, consistent formatting | `dotnet build` (warnings as errors), `dotnet format --verify-no-changes` | enforced when run locally; no CI yet |
+| No warnings, consistent formatting | `dotnet build` (warnings as errors), `dotnet format --verify-no-changes` | enforced when run; CI workflow written but not yet run |
 
-Rows marked "guidance only" are written in `AGENTS.md` but nothing fails
-if they are broken. Closing that gap is Phase 2 work.
+Rules that are still guidance only are listed at the end of
+`docs/validation-matrix.md`.
 
 ## Data
 

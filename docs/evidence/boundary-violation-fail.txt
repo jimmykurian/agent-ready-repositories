@@ -1,0 +1,28 @@
+$ dotnet build
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+$ dotnet test --project tests/WorkItems.ArchitectureTests
+Running tests from tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|arm64)
+failed WorkItems.ArchitectureTests.LayerDependencyTests.Only_Program_in_Api_depends_on_Infrastructure (3ms)
+  from tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|arm64)
+  ArchUnitNET.xUnitV3.FailedArchRuleException : "Types that are Api and are not "Program" should not depend on any Infrastructure because endpoints must go through IWorkItemService" failed:
+  	WorkItems.Api.Endpoints.WorkItemEndpoints does depend on "WorkItems.Infrastructure.Persistence.WorkItemsDbContext"
+  
+  
+    at ArchUnitNET.xUnitV3.ArchRuleAssert.CheckRule(Architecture architecture, IArchRule archRule)
+    at ArchUnitNET.xUnitV3.ArchRuleExtensions.Check(IArchRule archRule, Architecture architecture)
+    at WorkItems.ArchitectureTests.LayerDependencyTests.Only_Program_in_Api_depends_on_Infrastructure() in tests/WorkItems.ArchitectureTests/LayerDependencyTests.cs:79
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|arm64) failed with 1 error(s) (1s 192ms)
+Exit code: 2
+
+Test run summary: Failed!
+  total: 5
+  failed: 1
+  succeeded: 4
+  skipped: 0
+  duration: 1s 971ms
+Test run completed with non-success exit code: 2 (see: https://aka.ms/testingplatform/exitcodes)

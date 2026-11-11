@@ -64,6 +64,8 @@ dotnet test                         # all tests; integration needs Docker
 dotnet test --project tests/WorkItems.UnitTests
 dotnet test --project tests/WorkItems.ArchitectureTests
 dotnet test --project tests/WorkItems.IntegrationTests
+./scripts/check-secrets.sh          # gitleaks over git history
+./scripts/check-vulnerabilities.sh  # NuGet audit; needs nuget.org
 docker compose up -d --wait         # local PostgreSQL
 dotnet run --project src/WorkItems.Api   # http://localhost:5080
 ```
@@ -96,6 +98,7 @@ If a check fails, fix the code. Do not weaken, skip or delete the check.
 - `global.json`, `Directory.Build.props`, `Directory.Packages.props`
   (SDK pin, warning policy, package versions).
 - `tests/WorkItems.ArchitectureTests` rules, and `.editorconfig`.
+- `.github/workflows/` and `scripts/` (the CI checks).
 - `LICENSE`.
 
 ## Skills

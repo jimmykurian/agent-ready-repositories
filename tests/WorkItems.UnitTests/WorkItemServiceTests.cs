@@ -42,6 +42,37 @@ public sealed class WorkItemServiceTests
     }
 
     [Fact]
+    public async Task GetAsync_returns_an_existing_item()
+    {
+        var created = await _service.CreateAsync(
+            new CreateWorkItemRequest("Write the outline"),
+            TestContext.Current.CancellationToken);
+
+        var result = await _service.GetAsync(
+            created.Value!.Id,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(created.Value, result.Value);
+    }
+
+    [Fact]
+    public async Task ListAsync_returns_every_saved_item()
+    {
+        await _service.CreateAsync(
+            new CreateWorkItemRequest("First"),
+            TestContext.Current.CancellationToken);
+        await _service.CreateAsync(
+            new CreateWorkItemRequest("Second"),
+            TestContext.Current.CancellationToken);
+
+        var items = await _service.ListAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(["First", "Second"], items.Select(item => item.Title));
+    }
+
+    [Fact]
     public async Task GetAsync_returns_not_found_for_an_unknown_id()
     {
         var result = await _service.GetAsync(

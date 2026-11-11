@@ -69,6 +69,30 @@ public sealed class LayerDependencyTests
     }
 
     [Fact]
+    public void Only_Program_in_Api_depends_on_Infrastructure()
+    {
+        IArchRule rule = Types().That().Are(ApiLayer)
+            .And().AreNot(typeof(Program))
+            .Should().NotDependOnAny(InfrastructureLayer)
+            .Because("endpoints must go through IWorkItemService");
+
+        rule.Check(Architecture);
+    }
+
+    [Fact]
+    public void Only_Program_in_Api_depends_on_EF_Core()
+    {
+        IArchRule rule = Types().That().Are(ApiLayer)
+            .And().AreNot(typeof(Program))
+            .Should().NotDependOnAnyTypesThat()
+            .ResideInNamespaceMatching(
+                @"^(Microsoft\.EntityFrameworkCore|Npgsql)")
+            .Because("endpoints must not query the database directly");
+
+        rule.Check(Architecture);
+    }
+
+    [Fact]
     public void Domain_and_Application_do_not_depend_on_EF_Core()
     {
         IArchRule rule = Types().That().Are(DomainLayer)

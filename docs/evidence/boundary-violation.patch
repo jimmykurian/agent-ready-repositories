@@ -1,0 +1,22 @@
+diff --git a/src/WorkItems.Api/Endpoints/WorkItemEndpoints.cs b/src/WorkItems.Api/Endpoints/WorkItemEndpoints.cs
+index 5173b90..8aa099e 100644
+--- a/src/WorkItems.Api/Endpoints/WorkItemEndpoints.cs
++++ b/src/WorkItems.Api/Endpoints/WorkItemEndpoints.cs
+@@ -1,5 +1,6 @@
+ using Microsoft.AspNetCore.Http.HttpResults;
+ using WorkItems.Application;
++using WorkItems.Infrastructure.Persistence;
+ 
+ namespace WorkItems.Api.Endpoints;
+ 
+@@ -22,6 +23,10 @@ internal static class WorkItemEndpoints
+             .WithName("ListWorkItems")
+             .WithSummary("Lists work items, oldest first.");
+ 
++        // Violation: reads the database directly from the endpoint.
++        group.MapGet("/count", (WorkItemsDbContext dbContext) =>
++            TypedResults.Ok(dbContext.WorkItems.Count()));
++
+         return app;
+     }
+ 
