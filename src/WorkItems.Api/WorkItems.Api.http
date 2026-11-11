@@ -1,0 +1,33 @@
+@baseUrl = http://localhost:5080
+
+### Health check
+GET {{baseUrl}}/health
+
+### Create a work item
+# @name create
+POST {{baseUrl}}/work-items
+Content-Type: application/json
+
+{
+  "title": "Write the article outline"
+}
+
+### Get the work item just created
+GET {{baseUrl}}/work-items/{{create.response.body.id}}
+
+### List work items
+GET {{baseUrl}}/work-items
+
+### Validation error: blank title returns 400
+POST {{baseUrl}}/work-items
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+### Unknown ID returns 404
+GET {{baseUrl}}/work-items/00000000-0000-0000-0000-000000000001
+
+### OpenAPI document
+GET {{baseUrl}}/openapi/v1.json
