@@ -1,0 +1,22 @@
+name: workitems
+
+# Local development database only. The password comes from .env (gitignored).
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: workitems
+      POSTGRES_USER: workitems
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - workitems-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workitems -d workitems"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  workitems-data:

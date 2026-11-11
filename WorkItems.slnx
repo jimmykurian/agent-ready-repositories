@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WorkItems.Api/WorkItems.Api.csproj" />
+    <Project Path="src/WorkItems.Application/WorkItems.Application.csproj" />
+    <Project Path="src/WorkItems.Domain/WorkItems.Domain.csproj" />
+    <Project Path="src/WorkItems.Infrastructure/WorkItems.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WorkItems.ArchitectureTests/WorkItems.ArchitectureTests.csproj" />
+    <Project Path="tests/WorkItems.IntegrationTests/WorkItems.IntegrationTests.csproj" />
+    <Project Path="tests/WorkItems.UnitTests/WorkItems.UnitTests.csproj" />
+  </Folder>
+</Solution>

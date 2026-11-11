@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+.vs/
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+*.env.local
+appsettings.*.local.json
+
+# Generated deliverables and author-supplied inputs
+dist/
+editorial-inputs/
+
+# OS
+.DS_Store
+
+# Stray output folder with a literal backslash, written by .NET tooling on macOS/Linux
+bin\\*/
