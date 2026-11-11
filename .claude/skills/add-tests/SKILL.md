@@ -26,8 +26,9 @@ description: Add unit, integration or architecture tests to the Work Items API. 
      Assert the status code first, then the body. Each test creates the
      data it needs; do not depend on another test's rows.
    - **Architecture:** add a `[Fact]` to `LayerDependencyTests.cs` using
-     `NetArchTest.Rules`, and include the failing type names in the
-     assertion message.
+     ArchUnitNET. Build the rule with `Types().That()...Should()...` and
+     end with `rule.Check(Architecture)`; a failure lists the offending
+     types.
 3. Pass `TestContext.Current.CancellationToken` to async calls.
 4. Run the one project, and see the new test **fail** for the right
    reason before the production code exists or with the code reverted:

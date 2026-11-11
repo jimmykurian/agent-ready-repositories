@@ -1,7 +1,11 @@
-using System.Reflection;
-using NetArchTest.Rules;
+using ArchUnitNET.Domain;
+using ArchUnitNET.Fluent;
+using ArchUnitNET.Loader;
+using ArchUnitNET.xUnitV3;
 using WorkItems.Application;
 using WorkItems.Domain;
+using WorkItems.Infrastructure;
+using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace WorkItems.ArchitectureTests;
 
@@ -10,52 +14,69 @@ namespace WorkItems.ArchitectureTests;
 /// </summary>
 public sealed class LayerDependencyTests
 {
-    private const string Application = "WorkItems.Application";
-    private const string Infrastructure = "WorkItems.Infrastructure";
-    private const string Api = "WorkItems.Api";
-
-    private static readonly Assembly DomainAssembly =
+    private static readonly System.Reflection.Assembly DomainAssembly =
         typeof(WorkItem).Assembly;
 
-    private static readonly Assembly ApplicationAssembly =
+    private static readonly System.Reflection.Assembly ApplicationAssembly =
         typeof(IWorkItemService).Assembly;
+
+    private static readonly System.Reflection.Assembly InfrastructureAssembly =
+        typeof(InfrastructureServiceCollectionExtensions).Assembly;
+
+    private static readonly System.Reflection.Assembly ApiAssembly =
+        typeof(Program).Assembly;
+
+    private static readonly Architecture Architecture = new ArchLoader()
+        .LoadAssemblies(
+            DomainAssembly,
+            ApplicationAssembly,
+            InfrastructureAssembly,
+            ApiAssembly)
+        .Build();
+
+    private static readonly IObjectProvider<IType> DomainLayer =
+        Types().That().ResideInAssembly(DomainAssembly).As("Domain");
+
+    private static readonly IObjectProvider<IType> ApplicationLayer =
+        Types().That().ResideInAssembly(ApplicationAssembly).As("Application");
+
+    private static readonly IObjectProvider<IType> InfrastructureLayer =
+        Types().That().ResideInAssembly(InfrastructureAssembly)
+            .As("Infrastructure");
+
+    private static readonly IObjectProvider<IType> ApiLayer =
+        Types().That().ResideInAssembly(ApiAssembly).As("Api");
 
     [Fact]
     public void Domain_does_not_depend_on_other_layers()
     {
-        var result = Types.InAssembly(DomainAssembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(Application, Infrastructure, Api)
-            .GetResult();
+        IArchRule rule = Types().That().Are(DomainLayer)
+            .Should().NotDependOnAny(ApplicationLayer)
+            .AndShould().NotDependOnAny(InfrastructureLayer)
+            .AndShould().NotDependOnAny(ApiLayer);
 
-        Assert.True(result.IsSuccessful, Describe(result));
+        rule.Check(Architecture);
     }
 
     [Fact]
     public void Application_does_not_depend_on_Infrastructure_or_Api()
     {
-        var result = Types.InAssembly(ApplicationAssembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(Infrastructure, Api)
-            .GetResult();
+        IArchRule rule = Types().That().Are(ApplicationLayer)
+            .Should().NotDependOnAny(InfrastructureLayer)
+            .AndShould().NotDependOnAny(ApiLayer);
 
-        Assert.True(result.IsSuccessful, Describe(result));
+        rule.Check(Architecture);
     }
 
     [Fact]
     public void Domain_and_Application_do_not_depend_on_EF_Core()
     {
-        var result = Types.InAssemblies([DomainAssembly, ApplicationAssembly])
-            .ShouldNot()
-            .HaveDependencyOnAny("Microsoft.EntityFrameworkCore", "Npgsql")
-            .GetResult();
+        IArchRule rule = Types().That().Are(DomainLayer)
+            .Or().Are(ApplicationLayer)
+            .Should().NotDependOnAnyTypesThat()
+            .ResideInNamespaceMatching(
+                @"^(Microsoft\.EntityFrameworkCore|Npgsql)");
 
-        Assert.True(result.IsSuccessful, Describe(result));
+        rule.Check(Architecture);
     }
-
-    private static string Describe(NetArchTest.Rules.TestResult result) =>
-        result.IsSuccessful
-            ? string.Empty
-            : "Offending types: " +
-              string.Join(", ", result.FailingTypeNames ?? []);
 }

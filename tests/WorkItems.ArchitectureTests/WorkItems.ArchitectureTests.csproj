@@ -6,7 +6,7 @@
     <ProjectReference Include="..\..\src\WorkItems.Infrastructure\WorkItems.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 </Project>
