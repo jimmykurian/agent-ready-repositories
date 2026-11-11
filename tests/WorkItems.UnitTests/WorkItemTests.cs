@@ -68,4 +68,45 @@ public sealed class WorkItemTests
         Assert.Equal(TimeSpan.Zero, workItem.CreatedAtUtc.Offset);
         Assert.Equal(local, workItem.CreatedAtUtc);
     }
+
+    [Fact]
+    public void Complete_marks_an_open_item_completed_at_the_given_time()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+        var completedAt = Now.AddHours(2);
+
+        var changed = workItem.Complete(completedAt);
+
+        Assert.True(changed);
+        Assert.Equal(WorkItemStatus.Completed, workItem.Status);
+        Assert.Equal(completedAt, workItem.CompletedAtUtc);
+    }
+
+    [Fact]
+    public void Complete_stores_the_completion_time_in_utc_with_microsecond_precision()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+        var local = new DateTimeOffset(
+            2026, 11, 11, 6, 30, 0, TimeSpan.FromHours(-5)).AddTicks(1234567);
+
+        workItem.Complete(local);
+
+        var completedAtUtc = workItem.CompletedAtUtc!.Value;
+        Assert.Equal(TimeSpan.Zero, completedAtUtc.Offset);
+        Assert.Equal(local.AddTicks(-7), completedAtUtc);
+    }
+
+    [Fact]
+    public void Complete_on_a_completed_item_keeps_the_original_completion_time()
+    {
+        var workItem = WorkItem.Create("Write the outline", Now);
+        var firstCompletion = Now.AddHours(1);
+        workItem.Complete(firstCompletion);
+
+        var changed = workItem.Complete(Now.AddHours(5));
+
+        Assert.False(changed);
+        Assert.Equal(WorkItemStatus.Completed, workItem.Status);
+        Assert.Equal(firstCompletion, workItem.CompletedAtUtc);
+    }
 }

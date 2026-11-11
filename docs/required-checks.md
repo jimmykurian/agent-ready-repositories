@@ -6,7 +6,11 @@ repository says the checks are required. That is done with a ruleset
 (or classic branch protection), which is repository configuration, not
 a file in this repository.
 
-Status: no ruleset has been created or tested for this sample yet.
+Status: **not verified for this sample.** On 2026-11-11 GitHub refused
+to create the ruleset on the private repository: "Upgrade to GitHub Pro
+or make this repository public to enable this feature." The steps below
+follow GitHub's documentation and have not been exercised here. Without
+a ruleset, the failing demo pull requests could have been merged.
 
 ## The two status checks
 

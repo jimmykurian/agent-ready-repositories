@@ -1,0 +1,55 @@
+# <type>(<scope>): <description>
+# │       │             │
+# │       │             └─> Summary in present tense. Not capitalized. No period at the end.
+# │       │
+# │       └─> Scope: domain|application|infrastructure|api|arch|tests|agents|skills|ci|security|deps|docs|tooling|demo (optional)
+# │
+# └─> Type: feat, fix, docs, style, refactor, perf, test, build, ci, chore
+
+# Body (optional): Explain *what* and *why* vs. *how*
+
+
+# Footer (optional): Reference issues, breaking changes
+# Examples:
+#   Fixes #123
+#   BREAKING CHANGE: <description>
+
+# ─────────────────────────────────────────────────────────────
+# Conventional Commits v1.0.0 - https://conventionalcommits.org
+# ─────────────────────────────────────────────────────────────
+# Types:
+#   feat:     A new feature (MINOR version bump)
+#   fix:      A bug fix (PATCH version bump)
+#   docs:     Documentation only changes
+#   style:    Formatting only (no code change)
+#   refactor: Code change that neither fixes a bug nor adds a feature
+#   perf:     Performance improvement
+#   test:     Adding or correcting unit, integration or architecture tests
+#   build:    Changes to MSBuild props, global.json, the solution or dependencies
+#   ci:       Changes to the GitHub Actions workflow and the scripts it runs
+#   chore:    Other changes that don't modify src or test files
+#
+# Scopes:
+#   domain                          src/WorkItems.Domain
+#   application                     src/WorkItems.Application
+#   infrastructure                  src/WorkItems.Infrastructure (EF Core, migrations)
+#   api                             src/WorkItems.Api (endpoints, startup)
+#   arch                            tests/WorkItems.ArchitectureTests
+#   tests                           tests/WorkItems.UnitTests, tests/WorkItems.IntegrationTests
+#   agents, skills                  AGENTS.md, CLAUDE.md, .claude/skills/
+#   ci, security                    .github/workflows/, scripts/
+#   deps, docs, tooling             package versions, docs/ and README.md, repo setup
+#   demo                            deliberate violations on demo/* branches; never merged
+#
+# Breaking Changes:
+#   Add ! after type/scope: feat!: or feat(api)!:
+#   Or add footer: BREAKING CHANGE: <description>
+#   Routes, status codes and response shapes are the public contract,
+#   listed in README.md under "Endpoints".
+#
+# Examples:
+#   feat(api): add POST /work-items/{id}/complete
+#   fix(api): return 400 for an unreadable request body
+#   test(arch): allow only Program.cs in Api to use Infrastructure
+#   feat(api)!: return 409 when completing a completed work item
+# ─────────────────────────────────────────────────────────────

@@ -165,6 +165,104 @@ public sealed class WorkItemEndpointsTests(WorkItemsApiFactory factory)
 
         Assert.Contains(items!, item => item.Id == created!.Id);
     }
+
+    [Fact]
+    public async Task Complete_an_open_item_returns_200_with_the_completed_item()
+    {
+        var created = await CreateAsync("Finish the draft");
+        var before = DateTimeOffset.UtcNow.AddSeconds(-5);
+
+        var response = await CompleteAsync(created.Id);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var completed = await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+        Assert.NotNull(completed);
+        Assert.Equal(created.Id, completed.Id);
+        Assert.Equal(created.Title, completed.Title);
+        Assert.Equal(created.CreatedAtUtc, completed.CreatedAtUtc);
+        Assert.Equal("Completed", completed.Status);
+        Assert.NotNull(completed.CompletedAtUtc);
+        Assert.Equal(TimeSpan.Zero, completed.CompletedAtUtc.Value.Offset);
+        Assert.InRange(
+            completed.CompletedAtUtc.Value,
+            before,
+            DateTimeOffset.UtcNow.AddSeconds(5));
+    }
+
+    [Fact]
+    public async Task Completed_item_is_persisted_and_reads_back_unchanged()
+    {
+        var created = await CreateAsync("Persist the completion");
+        var response = await CompleteAsync(created.Id);
+        var completed = await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+
+        var fetched = await _client.GetFromJsonAsync<WorkItemResponse>(
+            new Uri($"/work-items/{created.Id}", UriKind.Relative), Cancel);
+
+        Assert.Equal(completed, fetched);
+        Assert.Equal("Completed", fetched!.Status);
+    }
+
+    [Fact]
+    public async Task Complete_a_completed_item_returns_200_and_keeps_the_original_timestamp()
+    {
+        var created = await CreateAsync("Complete me twice");
+        var firstResponse = await CompleteAsync(created.Id);
+        var first = await firstResponse.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+
+        var response = await CompleteAsync(created.Id);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var second = await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+        Assert.Equal(first, second);
+
+        var fetched = await _client.GetFromJsonAsync<WorkItemResponse>(
+            new Uri($"/work-items/{created.Id}", UriKind.Relative), Cancel);
+        Assert.Equal(first, fetched);
+    }
+
+    [Fact]
+    public async Task Complete_with_an_unknown_id_returns_a_404_problem_response()
+    {
+        var response = await CompleteAsync(Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Complete_with_an_id_that_is_not_a_guid_returns_404()
+    {
+        var response = await _client.PostAsync(
+            new Uri("/work-items/not-a-guid/complete", UriKind.Relative),
+            content: null,
+            Cancel);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OpenApi_document_lists_the_complete_route()
+    {
+        var document = await _client.GetStringAsync(
+            new Uri("/openapi/v1.json", UriKind.Relative), Cancel);
+
+        Assert.Contains(
+            "\"/work-items/{id}/complete\"", document, StringComparison.Ordinal);
+    }
+
+    private Task<HttpResponseMessage> CompleteAsync(Guid id) =>
+        _client.PostAsync(
+            new Uri($"/work-items/{id}/complete", UriKind.Relative),
+            content: null,
+            Cancel);
+
     private async Task<WorkItemResponse> CreateAsync(string title)
     {
         var response = await _client.PostAsJsonAsync(

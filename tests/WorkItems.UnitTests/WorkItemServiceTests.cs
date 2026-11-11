@@ -9,11 +9,12 @@ public sealed class WorkItemServiceTests
         new(2026, 11, 11, 9, 30, 0, TimeSpan.Zero);
 
     private readonly InMemoryWorkItemRepository _repository = new();
+    private readonly FixedTimeProvider _timeProvider = new(Now);
     private readonly WorkItemService _service;
 
     public WorkItemServiceTests()
     {
-        _service = new WorkItemService(_repository, new FixedTimeProvider(Now));
+        _service = new WorkItemService(_repository, _timeProvider);
     }
 
     [Fact]
@@ -83,9 +84,65 @@ public sealed class WorkItemServiceTests
         Assert.Equal(ServiceErrorKind.NotFound, result.Error!.Kind);
     }
 
+    [Fact]
+    public async Task CompleteAsync_completes_an_open_item_and_saves_it()
+    {
+        var created = await _service.CreateAsync(
+            new CreateWorkItemRequest("Write the outline"),
+            TestContext.Current.CancellationToken);
+        _timeProvider.Now = Now.AddHours(2);
+
+        var result = await _service.CompleteAsync(
+            created.Value!.Id,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Completed", result.Value!.Status);
+        Assert.Equal(Now.AddHours(2), result.Value.CompletedAtUtc);
+        Assert.Equal(Now, result.Value.CreatedAtUtc);
+        Assert.Equal(1, _repository.UpdateCount);
+        Assert.Equal(WorkItemStatus.Completed, _repository.Items.Single().Status);
+    }
+
+    [Fact]
+    public async Task CompleteAsync_on_a_completed_item_returns_it_unchanged_without_saving_again()
+    {
+        var created = await _service.CreateAsync(
+            new CreateWorkItemRequest("Write the outline"),
+            TestContext.Current.CancellationToken);
+        _timeProvider.Now = Now.AddHours(2);
+        var first = await _service.CompleteAsync(
+            created.Value!.Id,
+            TestContext.Current.CancellationToken);
+        _timeProvider.Now = Now.AddHours(5);
+
+        var second = await _service.CompleteAsync(
+            created.Value.Id,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(second.IsSuccess);
+        Assert.Equal(first.Value, second.Value);
+        Assert.Equal(Now.AddHours(2), second.Value!.CompletedAtUtc);
+        Assert.Equal(1, _repository.UpdateCount);
+    }
+
+    [Fact]
+    public async Task CompleteAsync_returns_not_found_for_an_unknown_id()
+    {
+        var result = await _service.CompleteAsync(
+            Guid.NewGuid(),
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ServiceErrorKind.NotFound, result.Error!.Kind);
+        Assert.Equal(0, _repository.UpdateCount);
+    }
+
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => now;
+        public DateTimeOffset Now { get; set; } = now;
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     private sealed class InMemoryWorkItemRepository : IWorkItemRepository
@@ -95,6 +152,15 @@ public sealed class WorkItemServiceTests
         public Task AddAsync(WorkItem workItem, CancellationToken cancellationToken)
         {
             Items.Add(workItem);
+            return Task.CompletedTask;
+        }
+
+        public int UpdateCount { get; private set; }
+
+        public Task UpdateAsync(WorkItem workItem, CancellationToken cancellationToken)
+        {
+            Assert.Contains(workItem, Items);
+            UpdateCount++;
             return Task.CompletedTask;
         }
 

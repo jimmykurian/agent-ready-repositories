@@ -72,10 +72,43 @@ The API listens on `http://localhost:5080`.
 | GET | `/health` | 200 `Healthy` | 503 if the database is unreachable |
 | POST | `/work-items` | 201 with the item and a `Location` header | 400 if the title is blank or over 200 characters, or the body is not valid JSON |
 | GET | `/work-items/{id}` | 200 with the item | 404 if the ID is unknown |
+| POST | `/work-items/{id}/complete` | 200 with the completed item | 404 if the ID is unknown |
 | GET | `/work-items` | 200 with an array, oldest first | |
 | GET | `/openapi/v1.json` | 200 OpenAPI document | |
 
 Errors are `application/problem+json` (RFC 9457).
+
+### Completing a work item
+
+`POST /work-items/{id}/complete` takes no request body.
+
+| Case | Response |
+| --- | --- |
+| Open item | `200 OK` with the item; `status` is `Completed` and `completedAtUtc` is the UTC time of completion |
+| Already completed | `200 OK` with the item unchanged; the original `completedAtUtc` is kept, so a retry is safe |
+| Unknown ID | `404` problem response, same shape as `GET /work-items/{id}` |
+| ID is not a GUID | `404` |
+
+```bash
+curl -i -X POST http://localhost:5080/work-items/01a1cc37-e433-7ac0-b3bc-f8eda28a3f50/complete
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"01a1cc37-e433-7ac0-b3bc-f8eda28a3f50","title":"Review the completion endpoint","status":"Completed","createdAtUtc":"2026-11-11T20:06:17.395585+00:00","completedAtUtc":"2026-11-11T20:06:17.697315+00:00"}
+```
+
+The reasoning behind these choices is in `docs/DECISIONS.md` (D11).
+
+**Known limit.** Completion is not guarded against concurrent requests.
+If two requests complete the same open item at the same instant, both
+can return 200 with different timestamps, and the later one is stored.
+Retries sent one after another are safe. A production API would add an
+optimistic concurrency token (for example PostgreSQL's `xmin` row
+version) and return the stored item when the save loses the race. See
+`docs/DECISIONS.md` (D17).
 
 ### Sample request and response
 
@@ -140,6 +173,15 @@ make them block merges, see `docs/required-checks.md`.
 | `tests/` | Unit, integration and architecture tests |
 | `docs/architecture.md` | Layers and the rules the tests enforce |
 | `docs/DECISIONS.md` | Why things are the way they are |
+
+## Commit messages
+
+Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+To get the template with the types and scopes in your editor:
+
+```bash
+git config commit.template .gitmessage
+```
 
 ## Stop and clean up
 

@@ -29,6 +29,20 @@ WorkItems.Api  ──────────────►  WorkItems.Applicat
 4. The service returns a `ServiceResult<WorkItemResponse>`. The endpoint
    turns it into `201 Created` or a `400` problem response.
 
+`POST /work-items/{id}/complete` follows the same path:
+
+1. `WorkItemEndpoints.CompleteAsync` calls
+   `IWorkItemService.CompleteAsync`.
+2. `WorkItemService` loads the item through `IWorkItemRepository`. A
+   missing item is a `NotFound` result.
+3. The service asks `TimeProvider` for the time and calls
+   `WorkItem.Complete`, which sets the status and the UTC completion time,
+   or does nothing if the item is already completed.
+4. If the item changed, the service saves it with
+   `IWorkItemRepository.UpdateAsync`.
+5. The endpoint returns `200 OK` with the item, or a `404` problem
+   response.
+
 ## Invariants and how each is checked
 
 | Invariant | Checked by | Status |
@@ -40,7 +54,10 @@ WorkItems.Api  ──────────────►  WorkItems.Applicat
 | Endpoints do not use `WorkItemsDbContext` or Infrastructure types; only `Program.cs` does | `LayerDependencyTests.Only_Program_in_Api_depends_on_Infrastructure` and `Only_Program_in_Api_depends_on_EF_Core` | enforced |
 | Title is required and at most 200 characters | `WorkItemTests`, `WorkItemEndpointsTests.Create_with_a_blank_title_returns_400` | enforced |
 | Unknown ID returns 404 | `WorkItemEndpointsTests.Get_with_an_unknown_id_returns_404` | enforced |
-| Timestamps are stored in UTC | `WorkItemTests.Create_stores_the_creation_time_in_utc` | enforced |
+| Timestamps are stored in UTC | `WorkItemTests.Create_stores_the_creation_time_in_utc`, `WorkItemTests.Complete_stores_the_completion_time_in_utc_with_microsecond_precision` | enforced |
+| Completing an open item sets `Completed` and a UTC completion time, and the change is persisted | `WorkItemTests.Complete_marks_an_open_item_completed_at_the_given_time`, `WorkItemEndpointsTests.Completed_item_is_persisted_and_reads_back_unchanged` | enforced |
+| Completing twice is idempotent and keeps the original completion time | `WorkItemTests.Complete_on_a_completed_item_keeps_the_original_completion_time`, `WorkItemEndpointsTests.Complete_a_completed_item_returns_200_and_keeps_the_original_timestamp` | enforced |
+| Completing an unknown ID returns 404 | `WorkItemEndpointsTests.Complete_with_an_unknown_id_returns_a_404_problem_response` | enforced |
 | No warnings, consistent formatting | `dotnet build` (warnings as errors), `dotnet format --verify-no-changes` | enforced when run; CI workflow written but not yet run |
 
 Rules that are still guidance only are listed at the end of
@@ -58,5 +75,6 @@ One table, `work_items`:
 | `created_at_utc` | `timestamptz` | Required, indexed |
 | `completed_at_utc` | `timestamptz` | Null until completed |
 
-The baseline never sets `Completed` or `completed_at_utc`. Completing a
-work item is the feature the article adds.
+`status` becomes `Completed` and `completed_at_utc` is set only by
+`WorkItem.Complete`, reached through `POST /work-items/{id}/complete`.
+The baseline (tag `baseline-v1`) never sets either.

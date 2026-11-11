@@ -1,0 +1,7 @@
+[Security checks > Dependency vulnerability audit] Vulnerable packages found: 5
+[Security checks > Dependency vulnerability audit]   src/WorkItems.Application/WorkItems.Application.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+[Security checks > Dependency vulnerability audit]   src/WorkItems.Domain/WorkItems.Domain.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+[Security checks > Dependency vulnerability audit]   src/WorkItems.Infrastructure/WorkItems.Infrastructure.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+[Security checks > Dependency vulnerability audit]   tests/WorkItems.IntegrationTests/WorkItems.IntegrationTests.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+[Security checks > Dependency vulnerability audit]   tests/WorkItems.UnitTests/WorkItems.UnitTests.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+[Security checks > Dependency vulnerability audit] ##[error]Process completed with exit code 1.

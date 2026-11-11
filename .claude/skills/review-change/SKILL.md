@@ -36,14 +36,21 @@ Report findings. Do not fix them unless asked.
 4. **Check the tests.** Every new status code or rule has a test. No test
    was deleted, skipped or weakened. No guardrail file listed under
    "Do not change without asking" was modified.
-5. **Check for secrets.** No passwords, tokens or connection strings in
+5. **Check the commit messages.** Each follows Conventional Commits as
+   described in `AGENTS.md` and `.gitmessage`.
+
+   ```bash
+   git log main..HEAD --format=%s
+   ```
+
+6. **Check for secrets.** No passwords, tokens or connection strings in
    the diff.
 
    ```bash
    git diff main...HEAD | grep -n -i -E "password=|secret|token"
    ```
 
-6. **Check the docs.** `README.md` and
+7. **Check the docs.** `README.md` and
    `src/WorkItems.Api/WorkItems.Api.http` match the behavior.
 
 ## Report format

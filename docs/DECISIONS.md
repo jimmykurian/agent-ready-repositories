@@ -116,3 +116,74 @@ The request has no body. The domain method takes the current time as a
 parameter and is the only place the status changes.
 
 Approved by the author on 2026-11-11, before any implementation.
+
+## D12. Private GitHub repository for CI (2026-11-11)
+
+Author decision: create `jimmykurian/agent-ready-repositories` as a
+private repository on the personal account, to get real GitHub Actions
+runs. It stays private until the author decides otherwise.
+
+This closes two items from D10: a restore from nuget.org works (CI run
+43092235771), and the NuGet audit has run with an online source.
+Still open from D10: `dotnet-ef` 10.0.2 against EF Core 10.0.14, and
+package versions that are only the newest in the local cache.
+
+## D13. Required checks are documented, not demonstrated (2026-11-11)
+
+GitHub does not allow rulesets on a private repository under the
+account's current plan. The ruleset is therefore described in
+`docs/required-checks.md` and marked not verified. Author decision (2026-11-11): document only. The repository stays
+private, the article shows the real failing checks and explains how to
+make them required, and it does not show or claim a blocked merge.
+
+## D14. Two layers for vulnerable packages (2026-11-11)
+
+Layer 1: `NuGetAudit` with warnings as errors fails `dotnet restore`
+(seen in CI as `NU1903`). Layer 2: `scripts/check-vulnerabilities.sh`
+reads the JSON report and exits 1 (seen in CI with restore auditing
+turned off). Layer 2 exists because the report command prints findings
+without failing, and because Layer 1 can be switched off in one line of
+a props file. The script also exits 2 when no online source was
+consulted, after it was seen to report "No vulnerable packages found"
+offline.
+
+## D15. Demonstration run by a separate headless session (2026-11-11)
+
+Author decision. The completion feature was implemented by a new
+`claude -p` session given only the feature request, so the record shows
+what the repository's own context achieves. Its commit is kept
+unmodified; corrections are separate commits. See
+`docs/demonstration.md`.
+
+## D16. Conventional Commits, and history rewritten once (2026-11-11)
+
+Author instruction: commit messages follow Conventional Commits 1.0.0,
+with a `.gitmessage` template listing this repository's types and
+scopes. Every existing commit was rebuilt with a conforming message.
+
+In the same rewrite the private project brief was removed from every
+commit (author decision). It names the editor and the editorial
+timeline, and does not belong in a repository that may become public.
+It is now a local, gitignored file.
+
+What the rewrite kept: file contents (apart from the brief), author,
+dates, and GPG signatures (each commit was re-signed). What it changed:
+every commit hash, and the `baseline-v1` tag, which now points at the
+rewritten baseline commit. GitHub Actions runs made before the rewrite
+ran on the old hashes; the table in `docs/PROGRESS.md` maps old to new.
+
+## D17. Concurrent completion is a stated limit, not fixed (2026-11-11)
+
+`WorkItemService.CompleteAsync` reads the item, checks it is open, then
+saves. Two simultaneous first completions of the same item can both
+pass the check; both return 200 and the later timestamp is stored.
+Sequential retries are unaffected. The headless agent reported this in
+its own summary; no test covers it.
+
+Author decision: state it as a known limit in `README.md` and the
+article, and do not fix it in the sample. Reasons: the fix (an `xmin`
+concurrency token, a second migration, reload logic and a race test)
+adds an EF Core topic the article is not about; a race test is hard to
+make deterministic, and a flaky check would undercut the point that
+checks are the verification boundary; and the gap is a real example of
+something tests and CI did not catch and a person had to judge.

@@ -91,6 +91,21 @@ dotnet test
 
 If a check fails, fix the code. Do not weaken, skip or delete the check.
 
+## Commits
+
+Messages follow Conventional Commits 1.0.0: `<type>(<scope>): <description>`,
+lower case, present tense, no trailing period. `.gitmessage` lists the
+types and scopes. Examples:
+
+```text
+feat(api): add POST /work-items/{id}/complete
+fix(api): return 400 for an unreadable request body
+test(arch): allow only Program.cs in Api to use Infrastructure
+```
+
+Changing a route, status code or response shape is a breaking change:
+mark it with `!` or a `BREAKING CHANGE:` footer.
+
 ## Do not change without asking
 
 - Existing files in `src/WorkItems.Infrastructure/Persistence/Migrations`.

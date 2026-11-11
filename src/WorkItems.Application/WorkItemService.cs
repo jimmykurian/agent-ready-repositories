@@ -39,6 +39,26 @@ public sealed class WorkItemService(
             : ServiceResult.Success(WorkItemResponse.From(workItem));
     }
 
+    public async Task<ServiceResult<WorkItemResponse>> CompleteAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var workItem = await repository.GetByIdAsync(id, cancellationToken);
+
+        if (workItem is null)
+        {
+            return ServiceResult.NotFound<WorkItemResponse>(
+                $"Work item '{id}' was not found.");
+        }
+
+        if (workItem.Complete(timeProvider.GetUtcNow()))
+        {
+            await repository.UpdateAsync(workItem, cancellationToken);
+        }
+
+        return ServiceResult.Success(WorkItemResponse.From(workItem));
+    }
+
     public async Task<IReadOnlyList<WorkItemResponse>> ListAsync(
         CancellationToken cancellationToken)
     {

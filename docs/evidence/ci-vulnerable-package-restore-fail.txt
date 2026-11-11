@@ -1,0 +1,2 @@
+[Build and test > Restore] src/WorkItems.Domain/WorkItems.Domain.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr [WorkItems.slnx]
+[Build and test > Restore] ##[error]Process completed with exit code 1.
