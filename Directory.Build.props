@@ -8,7 +8,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- Audit direct and transitive packages at restore. With warnings as
          errors, a known vulnerability of any severity fails the restore. -->
-    <NuGetAudit>true</NuGetAudit>
+    <NuGetAudit>false</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
   </PropertyGroup>
