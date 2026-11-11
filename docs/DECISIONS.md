@@ -94,10 +94,11 @@ Effects to revisit on a machine with nuget.org access:
 - A restore from nuget.org has **not** been tested.
 - NuGet vulnerability auditing needs an online source; it has not run.
 
-## D11. Completion endpoint semantics: PROPOSED, needs author review
+## D11. Completion endpoint semantics (approved 2026-11-11)
 
 The brief requires this decision in writing before the feature is coded.
-Proposal for `POST /work-items/{id}/complete`:
+The author approved the following for
+`POST /work-items/{id}/complete`:
 
 | Case | Response |
 | --- | --- |
@@ -114,4 +115,4 @@ but makes retries an error path.
 The request has no body. The domain method takes the current time as a
 parameter and is the only place the status changes.
 
-Not implemented. Status: awaiting author approval.
+Approved by the author on 2026-11-11, before any implementation.
