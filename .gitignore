@@ -22,3 +22,6 @@ editorial-inputs/
 
 # Stray output folder with a literal backslash, written by .NET tooling on macOS/Linux
 bin\\*/
+
+# Per-developer agent tool settings and local skill copies
+.claude/

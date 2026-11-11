@@ -3,7 +3,7 @@
 A small ASP.NET Core Minimal API that tracks work items in PostgreSQL. It
 is the sample for an article on preparing a repository for AI coding
 agents: written context (`AGENTS.md`), reusable skills
-(`.claude/skills/`), and tests that enforce the rules.
+(`.agents/skills/`), and tests that enforce the rules.
 
 ## Prerequisites
 
@@ -134,12 +134,30 @@ make them block merges, see `docs/required-checks.md`.
 | Path | Purpose |
 | --- | --- |
 | `AGENTS.md` | Rules, commands and definition of done for any coding agent |
-| `CLAUDE.md` | Short Claude Code entry point that refers to `AGENTS.md` |
-| `.claude/skills/` | `implement-feature`, `add-tests`, `review-change` |
+| `.agents/skills/` | `implement-feature`, `add-tests`, `review-change`: plain Markdown procedures |
 | `src/` | `Domain`, `Application`, `Infrastructure`, `Api` projects |
 | `tests/` | Unit, integration and architecture tests |
 | `docs/architecture.md` | Layers and the rules the tests enforce |
 | `docs/DECISIONS.md` | Why things are the way they are |
+
+## Using this repository with a coding agent
+
+The agent context is tool-neutral. `AGENTS.md` holds the rules and
+commands, and lists the procedures in `.agents/skills/`. Any agent that
+reads `AGENTS.md` can follow them as ordinary files.
+
+**Claude Code** reads `AGENTS.md` by itself from version 2.1.277, as
+long as the repository has no `CLAUDE.md`. On an older version, create a
+`CLAUDE.md` containing the single line `@AGENTS.md`.
+
+Claude Code discovers skills only under `.claude/skills/`. The
+procedures work without that, because `AGENTS.md` points to them. If you
+also want them as invocable Claude Code skills, copy them into place
+(`.claude/` is gitignored):
+
+```bash
+mkdir -p .claude && cp -R .agents/skills .claude/skills
+```
 
 ## Stop and clean up
 

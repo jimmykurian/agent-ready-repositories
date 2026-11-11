@@ -29,7 +29,7 @@ rules this procedure assumes.
    `src/WorkItems.Api/Endpoints/WorkItemEndpoints.cs`. Call
    `IWorkItemService` only. Return `TypedResults`, with a problem response
    for each error case. Add `.WithName` and `.WithSummary`.
-6. **Tests.** Use the `add-tests` skill: unit tests for the domain rule
+6. **Tests.** Follow `.agents/skills/add-tests/SKILL.md`: unit tests for the domain rule
    and service, integration tests for every status code in step 1.
 7. **Docs.** Update the endpoint table in `README.md` and the sample
    requests in `src/WorkItems.Api/WorkItems.Api.http`.
