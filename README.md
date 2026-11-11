@@ -118,6 +118,17 @@ Check formatting and code style:
 dotnet format --verify-no-changes
 ```
 
+Security checks (the first needs [gitleaks](https://github.com/gitleaks/gitleaks),
+the second needs `jq` and access to nuget.org):
+
+```bash
+./scripts/check-secrets.sh
+./scripts/check-vulnerabilities.sh
+```
+
+The same checks run in GitHub Actions (`.github/workflows/ci.yml`). To
+make them block merges, see `docs/required-checks.md`.
+
 ## Repository map
 
 | Path | Purpose |

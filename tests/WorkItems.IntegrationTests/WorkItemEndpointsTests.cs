@@ -83,6 +83,74 @@ public sealed class WorkItemEndpointsTests(WorkItemsApiFactory factory)
     }
 
     [Fact]
+    public async Task Create_with_a_title_over_200_characters_returns_400()
+    {
+        var response = await _client.PostAsJsonAsync(
+            new Uri("/work-items", UriKind.Relative),
+            new CreateWorkItemRequest(new string('a', 201)),
+            Cancel);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_trims_the_title()
+    {
+        var response = await _client.PostAsJsonAsync(
+            new Uri("/work-items", UriKind.Relative),
+            new CreateWorkItemRequest("  Padded title  "),
+            Cancel);
+
+        var created = await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel);
+        Assert.Equal("Padded title", created!.Title);
+    }
+
+    [Fact]
+    public async Task Get_with_an_unknown_id_returns_a_problem_response()
+    {
+        var response = await _client.GetAsync(
+            new Uri($"/work-items/{Guid.NewGuid()}", UriKind.Relative), Cancel);
+
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Get_with_an_id_that_is_not_a_guid_returns_404()
+    {
+        var response = await _client.GetAsync(
+            new Uri("/work-items/not-a-guid", UriKind.Relative), Cancel);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_returns_items_oldest_first()
+    {
+        var first = await CreateAsync("Older item");
+        var second = await CreateAsync("Newer item");
+
+        var items = await _client.GetFromJsonAsync<List<WorkItemResponse>>(
+            new Uri("/work-items", UriKind.Relative), Cancel);
+
+        var ids = items!.Select(item => item.Id).ToList();
+        Assert.True(ids.IndexOf(first.Id) < ids.IndexOf(second.Id));
+    }
+
+    [Fact]
+    public async Task OpenApi_document_lists_the_work_item_routes()
+    {
+        var document = await _client.GetStringAsync(
+            new Uri("/openapi/v1.json", UriKind.Relative), Cancel);
+
+        Assert.Contains("\"/work-items\"", document, StringComparison.Ordinal);
+        Assert.Contains(
+            "\"/work-items/{id}\"", document, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task List_includes_a_created_item()
     {
         var createResponse = await _client.PostAsJsonAsync(
@@ -96,5 +164,16 @@ public sealed class WorkItemEndpointsTests(WorkItemsApiFactory factory)
             new Uri("/work-items", UriKind.Relative), Cancel);
 
         Assert.Contains(items!, item => item.Id == created!.Id);
+    }
+    private async Task<WorkItemResponse> CreateAsync(string title)
+    {
+        var response = await _client.PostAsJsonAsync(
+            new Uri("/work-items", UriKind.Relative),
+            new CreateWorkItemRequest(title),
+            Cancel);
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content
+            .ReadFromJsonAsync<WorkItemResponse>(Cancel))!;
     }
 }
