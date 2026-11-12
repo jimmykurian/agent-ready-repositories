@@ -10,6 +10,12 @@ listed.
   `AGENTS.md` only, procedures in `.agents/skills/`. Its code is kept on
   branch `demo/rerun-neutral-layout` as evidence and is not merged.
 
+At the time of both runs the repository also held a progress log,
+`docs/PROGRESS.md`, and `docs/DECISIONS.md` had further entries about
+how the repository was produced. The transcripts show the agent reading
+them. They have since been removed. The endpoint contract the agent
+followed (D11) is the same.
+
 Sections up to "Who did what" describe Run 1. Run 2 follows.
 
 ## Setup

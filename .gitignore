@@ -28,3 +28,6 @@ PROJECT_BRIEF.md
 
 # Per-developer agent tool settings and local skill copies
 .claude/
+
+# Author's working notes (progress log, project decisions); kept locally
+notes/

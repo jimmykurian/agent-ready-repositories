@@ -1,25 +1,12 @@
 # Decisions
 
-Each entry: what was chosen, why, and what would change it.
-Dates are when the decision was recorded.
+Design choices for the sample, each with what was chosen, why, and what
+would change it. Dates are when the decision was recorded.
 
-## D1. Brief defaults adopted (2026-11-11)
-
-C# on .NET 10 (SDK 10.0.203 pinned in `global.json`), ASP.NET Core
-Minimal API, PostgreSQL 17 through EF Core, four `src` projects, xUnit,
-Testcontainers. No deviation from the brief's table except D5 and D6.
-
-## D2. License: MIT (2026-11-11)
-
-Approved by the author on 2026-11-11. `LICENSE` names Jimmy Kurian, 2026.
-
-## D3. Commit identity and signing (2026-11-11)
-
-Author instruction: commits use the GitHub noreply address of the
-personal `jimmykurian` account and are GPG-signed, so history shows no
-personal or employer email and reads as Verified if the repository is
-made public. Set in repository-local git config only. The repository is
-local; nothing has been pushed.
+Numbers are stable identifiers, cited from other files and from the
+recorded agent transcripts. They are not consecutive: entries about how
+the repository was produced, rather than how the sample is designed, are
+not kept here.
 
 ## D4. No database password in the repository (2026-11-11)
 
@@ -34,15 +21,6 @@ tracked files is clean.
 Migrations are applied with `dotnet ef database update`, not at startup,
 so schema changes are an explicit step.
 
-## D5. Test projects seeded in Phase 1 (2026-11-11)
-
-The brief schedules tests for Phase 2. All three test projects exist now
-with a first set of tests (20 in total). Reason: `AGENTS.md` and the
-skills must contain commands that really run, and this showed early that
-Testcontainers and the architecture library work on .NET 10. Phase 2
-still owns full coverage, the endpoint-to-Infrastructure rule, CI and the
-recorded fail-then-fix cycle.
-
 ## D6. xUnit v3 on Microsoft.Testing.Platform (2026-11-11)
 
 `xunit.v3` 4.0.2 runs on Microsoft.Testing.Platform. The .NET 10 SDK
@@ -54,12 +32,11 @@ referenced, and one project is selected with
 
 ## D7. Architecture tests use ArchUnitNET (2026-11-11)
 
-`TngTech.ArchUnitNET.xUnitV3` 0.13.5. It was first built with
-NetArchTest 1.3.2 (see D10), then switched once ArchUnitNET could be
-restored. Both were probed with a rule expected to fail, and both
-reported the offending types. ArchUnitNET is kept: it is actively
-maintained and its failure message names each type and the dependency
-it has.
+`TngTech.ArchUnitNET.xUnitV3` 0.13.5. The rules were first written with
+NetArchTest 1.3.2, then moved to ArchUnitNET. Both were probed with a
+rule expected to fail, and both reported the offending types.
+ArchUnitNET is kept: it is actively maintained and its failure message
+names each type and the dependency it has.
 
 ## D8. Timestamps: UTC, microsecond precision (2026-11-11)
 
@@ -77,28 +54,19 @@ there by default. `RouteHandlerOptions.ThrowOnBadRequest` is now `false`
 so the response is a 400 problem response in every environment. Covered
 by `Create_with_malformed_json_returns_400`.
 
-## D10. Package versions came from a restricted machine (2026-11-11)
+## D10. Package versions are pinned, not necessarily the newest (2026-11-11)
 
-The build machine cannot reach nuget.org. Author decision: restore from
-the local NuGet cache, offline. Later the author allowed ArchUnitNET
-alone to be restored through the machine's configured feed, for local
-use. No feed configuration is committed; there is no `nuget.config`, so
-readers restore from nuget.org.
+`Directory.Packages.props` pins the exact versions this sample was built
+and tested with. They were not checked against the newest published
+versions.
 
-Effects to revisit on a machine with nuget.org access:
-
-- Versions in `Directory.Packages.props` are the newest that were in the
-  cache, not necessarily the newest published.
-- `dotnet-ef` is 10.0.2 while EF Core is 10.0.14. The tool works and
-  prints a version warning. Align them.
-- A restore from nuget.org has **not** been tested.
-- NuGet vulnerability auditing needs an online source; it has not run.
+`dotnet-ef` is 10.0.2 while EF Core is 10.0.14. The tool works and
+prints a version warning. Aligning them is open.
 
 ## D11. Completion endpoint semantics (approved 2026-11-11)
 
-The brief requires this decision in writing before the feature is coded.
-The author approved the following for
-`POST /work-items/{id}/complete`:
+This was decided in writing before the feature was coded. The author
+approved the following for `POST /work-items/{id}/complete`:
 
 | Case | Response |
 | --- | --- |
@@ -117,25 +85,6 @@ parameter and is the only place the status changes.
 
 Approved by the author on 2026-11-11, before any implementation.
 
-## D12. Private GitHub repository for CI (2026-11-11)
-
-Author decision: create `jimmykurian/agent-ready-repositories` as a
-private repository on the personal account, to get real GitHub Actions
-runs. It stays private until the author decides otherwise.
-
-This closes two items from D10: a restore from nuget.org works (CI run
-43092235771), and the NuGet audit has run with an online source.
-Still open from D10: `dotnet-ef` 10.0.2 against EF Core 10.0.14, and
-package versions that are only the newest in the local cache.
-
-## D13. Required checks are documented, not demonstrated (2026-11-11)
-
-GitHub does not allow rulesets on a private repository under the
-account's current plan. The ruleset is therefore described in
-`docs/required-checks.md` and marked not verified. Author decision (2026-11-11): document only. The repository stays
-private, the article shows the real failing checks and explains how to
-make them required, and it does not show or claim a blocked merge.
-
 ## D14. Two layers for vulnerable packages (2026-11-11)
 
 Layer 1: `NuGetAudit` with warnings as errors fails `dotnet restore`
@@ -146,31 +95,6 @@ without failing, and because Layer 1 can be switched off in one line of
 a props file. The script also exits 2 when no online source was
 consulted, after it was seen to report "No vulnerable packages found"
 offline.
-
-## D15. Demonstration run by a separate headless session (2026-11-11)
-
-Author decision. The completion feature was implemented by a new
-`claude -p` session given only the feature request, so the record shows
-what the repository's own context achieves. Its commit is kept
-unmodified; corrections are separate commits. See
-`docs/demonstration.md`.
-
-## D16. Conventional Commits, and history rewritten once (2026-11-11)
-
-Author instruction: commit messages follow Conventional Commits 1.0.0,
-with a `.gitmessage` template listing this repository's types and
-scopes. Every existing commit was rebuilt with a conforming message.
-
-In the same rewrite the private project brief was removed from every
-commit (author decision). It names the editor and the editorial
-timeline, and does not belong in a repository that may become public.
-It is now a local, gitignored file.
-
-What the rewrite kept: file contents (apart from the brief), author,
-dates, and GPG signatures (each commit was re-signed). What it changed:
-every commit hash, and the `baseline-v1` tag, which now points at the
-rewritten baseline commit. GitHub Actions runs made before the rewrite
-ran on the old hashes; the table in `docs/PROGRESS.md` maps old to new.
 
 ## D17. Concurrent completion is a stated limit, not fixed (2026-11-11)
 

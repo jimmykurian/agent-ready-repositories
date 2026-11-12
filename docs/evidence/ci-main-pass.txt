@@ -1,0 +1,59 @@
+# GitHub Actions run 43109574793, push to main, commit b9609b2, 2026-11-11.
+# Both jobs concluded "success". Excerpt of the job logs: timestamps, colour
+# codes, blank lines, step environment blocks and the runner path prefix removed;
+# the gitleaks install step is left out. Nothing else changed.
+# "$ <command>" lines are the commands each step ran. The format step printed nothing.
+
+
+[Build and test] $ dotnet build --no-restore
+[Build and test]   WorkItems.Domain -> src/WorkItems.Domain/bin/Debug/net10.0/WorkItems.Domain.dll
+[Build and test]   WorkItems.Application -> src/WorkItems.Application/bin/Debug/net10.0/WorkItems.Application.dll
+[Build and test]   WorkItems.UnitTests -> tests/WorkItems.UnitTests/bin/Debug/net10.0/WorkItems.UnitTests.dll
+[Build and test]   WorkItems.Infrastructure -> src/WorkItems.Infrastructure/bin/Debug/net10.0/WorkItems.Infrastructure.dll
+[Build and test]   WorkItems.Api -> src/WorkItems.Api/bin/Debug/net10.0/WorkItems.Api.dll
+[Build and test]   WorkItems.IntegrationTests -> tests/WorkItems.IntegrationTests/bin/Debug/net10.0/WorkItems.IntegrationTests.dll
+[Build and test]   WorkItems.ArchitectureTests -> tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll
+[Build and test] Build succeeded.
+[Build and test]     0 Warning(s)
+[Build and test]     0 Error(s)
+[Build and test] Time Elapsed 00:00:12.13
+
+[Build and test] $ dotnet format --verify-no-changes --no-restore
+
+[Build and test] $ dotnet test --no-build --project tests/WorkItems.UnitTests
+[Build and test] Running tests from tests/WorkItems.UnitTests/bin/Debug/net10.0/WorkItems.UnitTests.dll (net10.0|x64)
+[Build and test] tests/WorkItems.UnitTests/bin/Debug/net10.0/WorkItems.UnitTests.dll (net10.0|x64) passed (514ms)
+[Build and test] Test run summary: Passed!
+[Build and test]   total: 21
+[Build and test]   failed: 0
+[Build and test]   succeeded: 21
+[Build and test]   skipped: 0
+[Build and test]   duration: 790ms
+
+[Build and test] $ dotnet test --no-build --project tests/WorkItems.ArchitectureTests
+[Build and test] Running tests from tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|x64)
+[Build and test] tests/WorkItems.ArchitectureTests/bin/Debug/net10.0/WorkItems.ArchitectureTests.dll (net10.0|x64) passed (771ms)
+[Build and test] Test run summary: Passed!
+[Build and test]   total: 5
+[Build and test]   failed: 0
+[Build and test]   succeeded: 5
+[Build and test]   skipped: 0
+[Build and test]   duration: 1s 051ms
+
+[Build and test] $ dotnet test --no-build --project tests/WorkItems.IntegrationTests
+[Build and test] Running tests from tests/WorkItems.IntegrationTests/bin/Debug/net10.0/WorkItems.IntegrationTests.dll (net10.0|x64)
+[Build and test] tests/WorkItems.IntegrationTests/bin/Debug/net10.0/WorkItems.IntegrationTests.dll (net10.0|x64) passed (14s 197ms)
+[Build and test] Test run summary: Passed!
+[Build and test]   total: 18
+[Build and test]   failed: 0
+[Build and test]   succeeded: 18
+[Build and test]   skipped: 0
+[Build and test]   duration: 14s 447ms
+
+[Security checks] $ ./scripts/check-vulnerabilities.sh
+[Security checks] No vulnerable packages found.
+
+[Security checks] $ ./scripts/check-secrets.sh
+[Security checks] 10:11PM INF 22 commits scanned.
+[Security checks] 10:11PM INF scanned ~256456 bytes (256.46 KB) in 263ms
+[Security checks] 10:11PM INF no leaks found
