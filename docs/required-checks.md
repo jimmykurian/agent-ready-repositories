@@ -22,6 +22,11 @@ The workflow reports one status per job, named after the job:
 A check can be selected as required only after it has run at least once
 in the repository.
 
+Two other workflows also report a status on pull requests: `Label`
+(`.github/workflows/labeler.yml`) and `Assign`
+(`.github/workflows/pr-assign-author.yml`). They are housekeeping, not
+checks of the code. Do not make them required.
+
 ## Create the ruleset
 
 In the repository on GitHub: **Settings → Rules → Rulesets → New ruleset

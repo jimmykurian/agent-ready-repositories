@@ -1,0 +1,90 @@
+# Labels for pull requests by the paths they change (actions/labeler, run by
+# .github/workflows/labeler.yml). A pull request can get several.
+
+# Code, by layer
+
+domain:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/WorkItems.Domain/**"
+
+application:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/WorkItems.Application/**"
+
+infrastructure:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/WorkItems.Infrastructure/**"
+
+api:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/WorkItems.Api/**"
+
+migrations:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/WorkItems.Infrastructure/Persistence/Migrations/**"
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/**"
+
+architecture rules:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/WorkItems.ArchitectureTests/**"
+
+# Agent context and docs
+
+agents:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "AGENTS.md"
+          - ".agents/**"
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+
+evidence:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/evidence/**"
+
+# Repository plumbing
+
+ci/cd:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scripts/check-secrets.sh"
+          - "scripts/check-vulnerabilities.sh"
+
+configuration:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".editorconfig"
+          - ".gitignore"
+          - ".gitmessage"
+          - ".env.example"
+          - "docker-compose.yml"
+          - "global.json"
+          - "Directory.Build.props"
+          - "tests/Directory.Build.props"
+          - "WorkItems.slnx"
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Directory.Packages.props"
+          - "global.json"
+          - ".config/dotnet-tools.json"
