@@ -36,7 +36,7 @@
 #   api                             src/WorkItems.Api (endpoints, startup)
 #   arch                            tests/WorkItems.ArchitectureTests
 #   tests                           tests/WorkItems.UnitTests, tests/WorkItems.IntegrationTests
-#   agents, skills                  AGENTS.md, CLAUDE.md, .claude/skills/
+#   agents, skills                  AGENTS.md, .agents/skills/
 #   ci, security                    .github/workflows/, scripts/
 #   deps, docs, tooling             package versions, docs/ and README.md, repo setup
 #   demo                            deliberate violations on demo/* branches; never merged

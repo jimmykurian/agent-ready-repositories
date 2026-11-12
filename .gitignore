@@ -25,3 +25,6 @@ bin\\*/
 
 # Private project brief; kept locally, never committed
 PROJECT_BRIEF.md
+
+# Per-developer agent tool settings and local skill copies
+.claude/

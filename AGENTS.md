@@ -118,8 +118,21 @@ mark it with `!` or a `BREAKING CHANGE:` footer.
 
 ## Skills
 
-Step-by-step procedures live in `.claude/skills/`:
+Step-by-step procedures live in `.agents/skills/<name>/SKILL.md`. They
+are plain Markdown. When a task matches a row below, read that file
+first and follow its steps.
 
-- `implement-feature`: add or change API behavior across the layers.
-- `add-tests`: add unit, integration or architecture tests.
-- `review-change`: review a diff against the rules above.
+| Skill | Use it when | File |
+| --- | --- | --- |
+| `implement-feature` | adding an endpoint or business rule, or changing what an endpoint does | `.agents/skills/implement-feature/SKILL.md` |
+| `add-tests` | testing a change, covering a missing case, or enforcing a new architecture rule | `.agents/skills/add-tests/SKILL.md` |
+| `review-change` | before a commit or pull request, or when asked to review a change | `.agents/skills/review-change/SKILL.md` |
+
+## Reporting
+
+- Before reporting a change as done, run the three "Verify" commands and
+  quote their real results.
+- Integration tests need Docker running. If it is not, say so; do not
+  report those tests as passed.
+- Do not write sample output you did not observe. Copy it from a real
+  run, or say it was not run.

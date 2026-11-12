@@ -33,7 +33,8 @@ Local tool: dotnet-ef 10.0.2.
 - EF Core migration `InitialCreate`; local PostgreSQL via
   `docker compose`.
 - `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/architecture.md`,
-  `docs/DECISIONS.md`, and three skills under `.claude/skills/`.
+  `docs/DECISIONS.md`, and three skills under `.claude/skills/`
+  (layout later changed; see DECISIONS D18).
 - MIT `LICENSE` (author approved).
 - The completion endpoint is **not** implemented, as required.
 
@@ -295,3 +296,24 @@ the latest result.
 
 After a squash-merge, `main` holds one commit per pull request; the
 individual commits stay visible on each pull request's Commits tab.
+
+## Session 5: 2026-11-11, tool-neutral layout and second demonstration
+
+- The author squash-merged pull request 4 at 22:10 UTC as `b9609b2`.
+  CI run 43109574793 on `main` passed both jobs. Local `main`: build
+  0 warnings, format exit code 0, 44 tests passed.
+- Layout change (DECISIONS D18): `CLAUDE.md` removed, skills moved to
+  `.agents/skills/`, `.claude/` gitignored, `AGENTS.md` gained a skills
+  table and a Reporting section.
+- Checked before changing: Anthropic's memory documentation, and tests
+  on Claude Code 2.1.322 of which files and skill folders are loaded.
+- Second demonstration run on the new layout. A first attempt in a git
+  worktree was discarded because the session could read notes outside
+  the repository. The repeat in a plain clone was clean: 45 tests passed
+  when re-run independently. Branch `demo/rerun-neutral-layout`
+  (`2bfc689`) holds its code, unmerged. See `docs/demonstration.md`.
+
+### Not verified
+
+- The live API was not called for the second run's code.
+- Claude Code versions before 2.1.277, and other agents, were not tried.

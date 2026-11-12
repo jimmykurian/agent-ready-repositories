@@ -1,7 +1,16 @@
 # Demonstration: an agent implements the completion endpoint
 
-This records one real run. Nothing here is reconstructed or edited for
-effect. Where something went wrong, it is listed.
+This records two real runs of the same feature request. Nothing here is
+reconstructed or edited for effect. Where something went wrong, it is
+listed.
+
+- **Run 1** used the original layout: `CLAUDE.md` plus skills in
+  `.claude/skills/`. Its code is what was merged to `main`.
+- **Run 2** used the tool-neutral layout the repository has now:
+  `AGENTS.md` only, procedures in `.agents/skills/`. Its code is kept on
+  branch `demo/rerun-neutral-layout` as evidence and is not merged.
+
+Sections up to "Who did what" describe Run 1. Run 2 follows.
 
 ## Setup
 
@@ -122,3 +131,100 @@ and the author.
 | Merge | not permitted | will not | the author's decision |
 
 The author has not yet reviewed this document or the feature diff.
+
+## Run 2: the tool-neutral layout
+
+After Run 1 the repository dropped `CLAUDE.md` and moved the skills to
+`.agents/skills/` (`docs/DECISIONS.md`, D18). Run 2 repeats the same
+request on that layout, to see whether an agent still finds and follows
+the procedures when they are no longer auto-discovered skills.
+
+### Setup
+
+| Item | Value |
+| --- | --- |
+| Date | 2026-11-11, 22:25:45 to 22:28:43 UTC (176 seconds, 33 turns) |
+| Tool and model | Claude Code 2.1.322, headless; `claude-fable-5-2` |
+| Starting commit | `19e0107`: the pre-feature commit `b84e359` plus the layout change |
+| Where it ran | A plain `git clone` in a temporary directory |
+| Prompt, settings, permissions | Identical to Run 1 |
+| Auto-discovered repository skills | None (the session's start-up record lists no `implement-feature`, `add-tests` or `review-change`) |
+| Memory | None attached (`memory_paths` was null) |
+
+### An invalid attempt, discarded
+
+The first attempt at Run 2 ran in a `git worktree`. Claude Code attached
+the main checkout's memory folder to it, and the agent read a note there
+written by the reviewing session, about package restores on the build
+machine. That note is not in the repository, so the attempt did not show
+what the repository alone achieves. It was discarded, and Run 2 was
+repeated in a plain clone with memory disabled. The transcript of Run 2
+was checked: no memory path, and no file read outside the clone. Run 1
+predates those notes and had none.
+
+### What the agent did
+
+From `docs/evidence/demonstration-transcript-run2.md`:
+
+1. **Read `.agents/skills/implement-feature/SKILL.md`, then
+   `.agents/skills/add-tests/SKILL.md`,** as its first two actions.
+   Nothing in the prompt names them; `AGENTS.md` does.
+2. Read the source, tests and `docs/DECISIONS.md`, and followed the
+   approved contract in D11.
+3. **Wrote the integration tests first and ran them before the
+   implementation.** 4 of 6 failed with `Expected: OK, Actual: NotFound`.
+4. Implemented Domain, Application, Infrastructure, then Api.
+5. Added unit tests, updated `README.md`, `WorkItems.Api.http` and
+   `docs/architecture.md`.
+6. Ran the three verify commands and reported 45 tests passing.
+
+Three shell commands were refused by the allowlist: a multi-file `cat`,
+a `python3` edit script, and `dotnet format` chained with `echo`.
+
+Its own caveats, verbatim:
+
+> The two 404 tests passed even then, because a missing route also returns 404, so they only guard against regressions. The unit tests were written alongside the code and were not observed failing first.
+
+> **Concurrent first completions:** two simultaneous requests for the same open item can both see it as open, and the later write's timestamp wins.
+
+### Independent verification
+
+Run afterwards in the same clone by the reviewing session:
+
+| Check | Result |
+| --- | --- |
+| `dotnet build` | Build succeeded, 0 warnings, 0 errors |
+| `dotnet format --verify-no-changes` | exit code 0 |
+| `dotnet test` | total 45, failed 0, succeeded 45, skipped 0 |
+| Architecture tests (inside the run above) | passed: the endpoint uses `IWorkItemService` only |
+
+The live API was not called for Run 2. Its code is not what is on
+`main`.
+
+### Run 1 and Run 2 side by side
+
+| | Run 1 | Run 2 |
+| --- | --- | --- |
+| Context files | `CLAUDE.md` pointing to `AGENTS.md` | `AGENTS.md` only |
+| Skills | `.claude/skills/`, auto-discovered | `.agents/skills/`, plain files |
+| First action | invoked the `implement-feature` skill | read `.agents/skills/implement-feature/SKILL.md` |
+| Followed D11 | yes | yes |
+| Layering | Domain, Application, Infrastructure, Api; endpoint calls the service | same |
+| Tests added | 12 (6 unit, 6 integration) | 13 (7 unit, 6 integration) |
+| Tests seen failing first | unit tests (compile failure) | 4 of 6 integration tests |
+| Total after | 44 passed | 45 passed |
+| Invented sample output | yes, one README response | none; it wrote no sample response |
+| Reported the concurrency gap | yes | yes |
+| Duration, turns | 187 s, 37 | 176 s, 33 |
+
+What this supports: on this task, with this tool and model, the agent
+found and followed the procedures through `AGENTS.md` without skill
+auto-discovery, and produced an equivalent design.
+
+What it does not support: any general claim. It is one run of each
+layout. Run 2 also differs from Run 1 by one added rule in `AGENTS.md`
+("do not write sample output you did not observe"), so the absence of an
+invented sample cannot be credited to the layout, and one run cannot
+credit it to the rule either.
+
+The author has not yet reviewed Run 2.

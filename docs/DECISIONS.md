@@ -187,3 +187,41 @@ adds an EF Core topic the article is not about; a race test is hard to
 make deterministic, and a flaky check would undercut the point that
 checks are the verification boundary; and the gap is a real example of
 something tests and CI did not catch and a person had to judge.
+
+## D18. Tool-neutral agent context (2026-11-11)
+
+Author decision. The repository no longer has a `CLAUDE.md` or a
+`.claude/` folder:
+
+- `AGENTS.md` is the single context file.
+- Skills live in `.agents/skills/<name>/SKILL.md` as plain Markdown, and
+  `AGENTS.md` lists each with its trigger and path.
+- No symlink from `.claude/skills`. `.claude/` is gitignored.
+
+What this rests on, each checked on 2026-11-11:
+
+- Anthropic's Claude Code memory documentation says `AGENTS.md` is read
+  without a `CLAUDE.md`, an import or a setting, from version 2.1.277,
+  and only when no `CLAUDE.md` exists in the working directory or above.
+- Tested on Claude Code 2.1.322 in throwaway folders: with only
+  `AGENTS.md`, its content was loaded; with both files, only `CLAUDE.md`
+  was. So the old `CLAUDE.md` had been shadowing `AGENTS.md`, and the
+  first demonstration reached `AGENTS.md` only because `CLAUDE.md` told
+  the agent to read it.
+- Same test for skills: found under `.claude/skills/`; not found under
+  `.agents/skills/`, `.skills/` or `skills/`; found through a symlink
+  from `.claude/skills`.
+
+Why no symlink: the same documentation warns that Windows clones may
+check a symlink out as a plain text file, and a ZIP may flatten it. The
+cost is that Claude Code does not auto-discover the skills; an agent
+finds them through `AGENTS.md`. `README.md` gives a one-line copy for
+readers who want them as invocable Claude Code skills.
+
+`.agents/` is a naming choice. No tool tested here discovers skills
+there.
+
+One rule was added to `AGENTS.md` in the same change, from the first
+demonstration's finding: do not write sample output that was not
+observed. The second demonstration run therefore differs from the first
+in two ways, the layout and this rule.
