@@ -11,7 +11,13 @@ agents: written context (`AGENTS.md`), reusable skills
 - Docker, running (local database and integration tests)
 - Git
 
-No cloud account is needed.
+Only for the security scripts: Bash, `jq`,
+[gitleaks](https://github.com/gitleaks/gitleaks) (CI pins 8.30.1) and
+access to nuget.org. Only for repeating the agent runs in
+`docs/demonstration.md`: Claude Code.
+
+The sample was developed on macOS, and CI runs it on Ubuntu 24.04.
+Windows has not been tried. No cloud account is needed.
 
 ## Set up
 
@@ -159,6 +165,10 @@ the second needs `jq` and access to nuget.org):
 ./scripts/check-vulnerabilities.sh
 ```
 
+The second exits with code 2, not 0, unless nuget.org was one of the
+sources it consulted. An empty report from a source with no
+vulnerability data proves nothing.
+
 The same checks run in GitHub Actions (`.github/workflows/ci.yml`). To
 make them block merges, see `docs/required-checks.md`.
 
@@ -188,8 +198,10 @@ The agent context is tool-neutral. `AGENTS.md` holds the rules and
 commands, and lists the procedures in `.agents/skills/`. Any agent that
 reads `AGENTS.md` can follow them as ordinary files.
 
-**Claude Code** reads `AGENTS.md` by itself from version 2.1.277, as
-long as the repository has no `CLAUDE.md`. On an older version, create a
+**Claude Code** reads `AGENTS.md` by itself from version 2.1.277, with
+its default settings, as long as there is no `CLAUDE.md` in the working
+directory or above it. To check, run `/memory` in a session and look for
+the path of `AGENTS.md` in the list. On an older version, create a
 `CLAUDE.md` containing the single line `@AGENTS.md`.
 
 Claude Code discovers skills only under `.claude/skills/`. The
@@ -200,6 +212,10 @@ also want them as invocable Claude Code skills, copy them into place
 ```bash
 mkdir -p .claude && cp -R .agents/skills .claude/skills
 ```
+
+`docs/demonstration.md` records two real agent runs of one feature
+request. The tags `run-1-start` and `run-2-start` mark the commits they
+started from, and that file ends with the command to repeat one.
 
 ## Stop and clean up
 

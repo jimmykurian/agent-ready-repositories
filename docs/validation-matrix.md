@@ -17,10 +17,10 @@ that run. CI results are from the private repository
 | Endpoints do not use Infrastructure or EF Core; only `Program.cs` does | `LayerDependencyTests.Only_Program_in_Api_depends_on_Infrastructure`, `..._on_EF_Core` | same | all pass | passed (5 of 5 in the project) | `docs/evidence/ci-main-pass.txt` (CI run 43109574793) |
 | A boundary violation fails a check | Same architecture rule, with `docs/evidence/boundary-violation.patch` applied | `git apply docs/evidence/boundary-violation.patch && dotnet test --project tests/WorkItems.ArchitectureTests` | test run fails and names the type | Build succeeded; test run failed, exit code 2; `WorkItemEndpoints does depend on WorkItemsDbContext` | `docs/evidence/boundary-violation-fail.txt` |
 | Removing the violation makes the check pass | Same | `git apply -R docs/evidence/boundary-violation.patch && dotnet test --project tests/WorkItems.ArchitectureTests` | all pass | 5 passed, 0 failed | `docs/evidence/boundary-violation-pass.txt` |
-| No secrets in git history | gitleaks 8.30 | `./scripts/check-secrets.sh` | exit code 0 | exit code 0, no leaks found | `docs/evidence/ci-main-pass.txt` (CI run 43109574793) |
+| gitleaks finds no secret in git history | gitleaks 8.30 | `./scripts/check-secrets.sh` | exit code 0 | exit code 0, no leaks found | `docs/evidence/ci-main-pass.txt` (CI run 43109574793) |
 | The secret scan fails when a secret is present | Same, in a throwaway clone with a planted fake AWS key | `gitleaks git . --no-banner --redact --exit-code 1` | exit code 1 | clean clone: exit code 0; with planted key: 2 leaks, exit code 1 | `docs/evidence/secret-scan-planted-key.txt` (clone deleted; the fake key was never in this repository) |
-| No package has a known vulnerability | `scripts/check-vulnerabilities.sh` reads the JSON report and sets the exit code | `./scripts/check-vulnerabilities.sh` | exit code 0 with an online source | CI run 43092235771: "No vulnerable packages found.", step passed. Not runnable on the build machine (no online source) | GitHub Actions run 43092235771 |
-| The vulnerability check does not pass when it cannot audit | Guard in the same script | `./scripts/check-vulnerabilities.sh --source ~/.nuget/packages` | exit code 2 | Before the guard: printed "No vulnerable packages found", exit code 0 (a misleading pass). After: exit code 2 | After: `docs/evidence/vulnerability-guard-offline.txt`. Before: observed, no saved output |
+| No known vulnerability is reported for any package | `scripts/check-vulnerabilities.sh` reads the JSON report and sets the exit code | `./scripts/check-vulnerabilities.sh` | exit code 0 when nuget.org was consulted | CI run 43092235771: "No vulnerable packages found.", step passed. With the nuget.org guard, CI run 46989843687 on commit `11647bf`: the same message, step passed. Not runnable on the build machine (nuget.org is not consulted there) | GitHub Actions runs 43092235771, 46989843687 |
+| The vulnerability check does not pass when it cannot audit | Guard in the same script: nuget.org must be among the sources consulted | `./scripts/check-vulnerabilities.sh --source ~/.nuget/packages` | exit code 2 | Before any guard: printed "No vulnerable packages found", exit code 0 (a misleading pass). With the guard, run again on 2026-12-02: exit code 2. An HTTPS source other than nuget.org was tried only against the guard's filter, not with a real feed | With the guard: `docs/evidence/vulnerability-guard-offline.txt`. Before: observed, no saved output |
 | The vulnerability check fails when a vulnerable package is present | Same script | CI on branch `demo/vulnerable-package` (Newtonsoft.Json 12.0.3, restore auditing turned off) | exit code 1 | CI run 43092854340: "Vulnerable packages found: 5", advisory GHSA-5crp-9r3c-p9vr listed, exit code 1 | `docs/evidence/ci-vulnerable-package-script-fail.txt` |
 | Restore fails on a vulnerable package | `NuGetAudit`, `NuGetAuditMode=all`, `NuGetAuditLevel=low`, warnings as errors | `dotnet restore` in CI on branch `demo/vulnerable-package` | NU190x error | CI run 43092599983: `error NU1903` for Newtonsoft.Json 12.0.3, Restore step failed in both jobs | `docs/evidence/ci-vulnerable-package-restore-fail.txt` |
 | Baseline sets up and runs from the README | Manual run of the README steps | see `README.md` | API answers on port 5080 | Steps run in the working directory; all endpoints answered as documented. Fresh clone ran build, format and tests only | Observed locally; no saved output |
@@ -37,6 +37,12 @@ These are written in `AGENTS.md` and nothing fails if they are broken:
 - The clock is read only through `TimeProvider`.
 - Existing migrations are not edited.
 - File and test naming conventions beyond what `.editorconfig` covers.
+- Endpoints call `IWorkItemService`, not `IWorkItemRepository`. The
+  interface belongs to Application, so the architecture tests do not see
+  an endpoint that uses it.
+- A change does not edit the checks that judge it. `.github/CODEOWNERS`
+  names an owner for them; making that owner's review mandatory is not
+  verified (`docs/required-checks.md`).
 
 A human reviewer is the check for these.
 
@@ -44,3 +50,12 @@ A human reviewer is the check for these.
 
 - Concurrent completion of the same work item is not guarded and not
   tested. See `docs/DECISIONS.md` (D17).
+- The architecture tests read type dependencies from the compiled
+  assemblies. They do not read `.csproj` files, so a project reference
+  that no code uses passes.
+- The secret scan reads git history. It does not see untracked or
+  ignored files such as `.env`.
+- The vulnerability script trusts nuget.org to serve vulnerability data
+  and refuses any other source. Restore auditing has no such guard: with
+  a source that serves no vulnerability data it reports nothing. See
+  `docs/DECISIONS.md` (D14).

@@ -96,6 +96,12 @@ a props file. The script also exits 2 when no online source was
 consulted, after it was seen to report "No vulnerable packages found"
 offline.
 
+Changed 2026-12-02: the guard now requires nuget.org by name. An HTTPS
+feed can also lack vulnerability data, and the report gives no sign of
+it. `auditSources` in a `NuGet.Config` would make restore itself warn in
+that case (NU1905). It is not configured, because restore would then
+fail on any machine that cannot reach nuget.org.
+
 ## D17. Concurrent completion is a stated limit, not fixed (2026-11-11)
 
 `WorkItemService.CompleteAsync` reads the item, checks it is open, then
@@ -149,3 +155,21 @@ One rule was added to `AGENTS.md` in the same change, from the first
 demonstration's finding: do not write sample output that was not
 observed. The second demonstration run therefore differs from the first
 in two ways, the layout and this rule.
+
+## D19. Code owners for the checks; one rule left to review (2026-12-02)
+
+`.github/CODEOWNERS` names an owner for the workflow, the scripts, the
+architecture tests, the build settings and `.editorconfig`. A change can
+otherwise edit the checks that judge it, and only `AGENTS.md` says not
+to. Making the owner's review mandatory needs a ruleset, which this
+private repository cannot create, so that part is not verified
+(`docs/required-checks.md`).
+
+Rule 2 in `AGENTS.md` says endpoints never use a repository. The
+architecture tests cover Infrastructure and EF Core types, and
+`IWorkItemRepository` is an Application type, so an endpoint that takes
+it as a parameter fails nothing. A sixth test could forbid that. It was
+not added, so that the recorded test counts and CI evidence stay as they
+were observed. The gap is listed under "What is still only guidance" in
+`docs/validation-matrix.md`.
+

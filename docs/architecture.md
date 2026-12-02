@@ -52,13 +52,14 @@ WorkItems.Api  ──────────────►  WorkItems.Applicat
 | Domain and Application do not use EF Core or Npgsql | `LayerDependencyTests.Domain_and_Application_do_not_depend_on_EF_Core` | enforced |
 | Project references also make the first two impossible to compile | `.csproj` `ProjectReference` items | enforced by the compiler |
 | Endpoints do not use `WorkItemsDbContext` or Infrastructure types; only `Program.cs` does | `LayerDependencyTests.Only_Program_in_Api_depends_on_Infrastructure` and `Only_Program_in_Api_depends_on_EF_Core` | enforced |
+| Endpoints call `IWorkItemService`, not `IWorkItemRepository` | none: the interface is in Application, where the tests above do not look | guidance only |
 | Title is required and at most 200 characters | `WorkItemTests`, `WorkItemEndpointsTests.Create_with_a_blank_title_returns_400` | enforced |
 | Unknown ID returns 404 | `WorkItemEndpointsTests.Get_with_an_unknown_id_returns_404` | enforced |
 | Timestamps are stored in UTC | `WorkItemTests.Create_stores_the_creation_time_in_utc`, `WorkItemTests.Complete_stores_the_completion_time_in_utc_with_microsecond_precision` | enforced |
 | Completing an open item sets `Completed` and a UTC completion time, and the change is persisted | `WorkItemTests.Complete_marks_an_open_item_completed_at_the_given_time`, `WorkItemEndpointsTests.Completed_item_is_persisted_and_reads_back_unchanged` | enforced |
 | Completing twice is idempotent and keeps the original completion time | `WorkItemTests.Complete_on_a_completed_item_keeps_the_original_completion_time`, `WorkItemEndpointsTests.Complete_a_completed_item_returns_200_and_keeps_the_original_timestamp` | enforced |
 | Completing an unknown ID returns 404 | `WorkItemEndpointsTests.Complete_with_an_unknown_id_returns_a_404_problem_response` | enforced |
-| No warnings, consistent formatting | `dotnet build` (warnings as errors), `dotnet format --verify-no-changes` | enforced when run; CI workflow written but not yet run |
+| No warnings, consistent formatting | `dotnet build` (warnings as errors), `dotnet format --verify-no-changes` | enforced locally and in CI (`.github/workflows/ci.yml`) |
 
 Rules that are still guidance only are listed at the end of
 `docs/validation-matrix.md`.

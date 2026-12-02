@@ -25,9 +25,9 @@ Sections up to "Who did what" describe Run 1. Run 2 follows.
 | Date | 2026-11-11, 20:01:55 to 20:05:06 UTC (187 seconds, 37 turns) |
 | Tool | Claude Code 2.1.322, headless (`claude -p`) |
 | Model | `claude-fable-5-2` |
-| Starting commit | `80eff05`, the tip of pull request 1 (since squash-merged to `main` as `b84e359`, same content) |
+| Starting commit | `80eff05`, the tip of pull request 1 (since squash-merged to `main` as `b84e359`, same content; tag `run-1-start`) |
 | Settings | Project settings only (`--setting-sources project`), no MCP servers |
-| Permissions | File edits accepted; shell limited to `dotnet build`, `dotnet test`, `dotnet format`, `git status`, `git diff`, `git log`, `ls` |
+| Permissions | File edits accepted. Shell commands approved in advance: `dotnet build`, `dotnet test`, `dotnet format`, `git status`, `git diff`, `git log`, `ls`. Any other command needed approval, and nobody can give it in a headless run. This is not a sandbox: `dotnet build` and `dotnet test` run code from the repository |
 
 The session was separate from the one that built the repository. It
 started with no conversation history. What it knew came from the
@@ -65,9 +65,9 @@ In order, from the transcript
    `docs/architecture.md`, `docs/validation-matrix.md`.
 8. **Ran the three verify commands** and reported 44 tests passing.
 
-It did not commit. Its changes are commit `2c68b7a` in pull request 4, unmodified. If
-that pull request is squash-merged, the separate commits remain visible
-on its Commits tab.
+It did not commit. Its changes are commit `2c68b7a` in pull request 4,
+unmodified. That pull request was squash-merged to `main` as `b9609b2`;
+the separate commits remain visible on its Commits tab.
 
 Four shell commands were refused by the permission allowlist: a `cat`
 of several files, `docker info`, a `python3` script to edit a file, and
@@ -97,7 +97,7 @@ repository:
 | `dotnet build` | Build succeeded, 0 warnings, 0 errors |
 | `dotnet format --verify-no-changes` | exit code 0 |
 | `dotnet test` | total 44, failed 0, succeeded 44, skipped 0 |
-| Architecture tests (inside the run above) | 5 of 5 passed: the endpoint uses `IWorkItemService` only |
+| Architecture tests (inside the run above) | 5 of 5 passed: the endpoint depends on no Infrastructure or EF Core type |
 | `POST /work-items/{id}/complete` on an open item | 200, `status` `Completed`, `completedAtUtc` set |
 | Same request again | 200, identical body, same `completedAtUtc` |
 | `GET /work-items/{id}` afterwards | same body: the change was persisted |
@@ -107,8 +107,8 @@ repository:
 
 ## What the checks did not catch
 
-**The README sample response was invented.** The agent could not start
-the API (its permissions did not allow it), yet it wrote a sample
+**The README sample response was invented.** The agent had no approval
+to run the API, yet it wrote a sample
 `200 OK` body with a specific completion timestamp into `README.md`. The
 shape was right; the values were made up. Build, format and every test
 passed with it in place. It was caught by reading the diff, not by
@@ -134,7 +134,7 @@ and the author.
 | Running the checks | build, format, tests | re-ran all three and called the live API | |
 | Catching the invented sample | did not | caught and corrected it | |
 | Commit, push, pull request | did not | did, on the author's instruction | approved creating the private repository |
-| Merge | not permitted | will not | the author's decision |
+| Merge | not permitted | did not | squash-merged pull request 4 |
 
 The author has not yet reviewed this document or the feature diff.
 
@@ -151,7 +151,7 @@ the procedures when they are no longer auto-discovered skills.
 | --- | --- |
 | Date | 2026-11-11, 22:25:45 to 22:28:43 UTC (176 seconds, 33 turns) |
 | Tool and model | Claude Code 2.1.322, headless; `claude-fable-5-2` |
-| Starting commit | `19e0107`: the pre-feature commit `b84e359` plus the layout change |
+| Starting commit | `19e0107`: the pre-feature commit `b84e359` plus the layout change (tag `run-2-start`) |
 | Where it ran | A plain `git clone` in a temporary directory |
 | Prompt, settings, permissions | Identical to Run 1 |
 | Auto-discovered repository skills | None (the session's start-up record lists no `implement-feature`, `add-tests` or `review-change`) |
@@ -202,7 +202,7 @@ Run afterwards in the same clone by the reviewing session:
 | `dotnet build` | Build succeeded, 0 warnings, 0 errors |
 | `dotnet format --verify-no-changes` | exit code 0 |
 | `dotnet test` | total 45, failed 0, succeeded 45, skipped 0 |
-| Architecture tests (inside the run above) | passed: the endpoint uses `IWorkItemService` only |
+| Architecture tests (inside the run above) | passed: the endpoint depends on no Infrastructure or EF Core type |
 
 The live API was not called for Run 2. Its code is not what is on
 `main`.
@@ -234,3 +234,33 @@ invented sample cannot be credited to the layout, and one run cannot
 credit it to the rule either.
 
 The author has not yet reviewed Run 2.
+
+## Repeating a run
+
+Two tags mark the commits the runs started from. Neither contains the
+completion endpoint.
+
+| Tag | Layout | Used by |
+| --- | --- | --- |
+| `run-1-start` | `CLAUDE.md` plus skills in `.claude/skills/` | Run 1 |
+| `run-2-start` | `AGENTS.md` only, procedures in `.agents/skills/` | Run 2 |
+
+Check one out in a fresh clone, put the prompt above in `REQUEST`, and
+run:
+
+```bash
+git checkout run-2-start
+claude -p "$REQUEST" \
+  --permission-mode acceptEdits \
+  --setting-sources project \
+  --strict-mcp-config \
+  --allowedTools Read Edit Write Glob Grep Skill \
+    "Bash(dotnet build:*)" "Bash(dotnet test:*)" \
+    "Bash(dotnet format:*)" "Bash(git status:*)" \
+    "Bash(git diff:*)" "Bash(git log:*)" "Bash(ls:*)"
+```
+
+The recorded runs also passed `--output-format stream-json --verbose`,
+which only change how the output is recorded. A new run will not match
+the recorded ones step for step: the model's output varies, and a later
+version of Claude Code or of the model may behave differently.

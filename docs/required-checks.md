@@ -49,6 +49,29 @@ Open a pull request that applies `docs/evidence/boundary-violation.patch`.
 merge button should be blocked. Revert the patch on the branch; the
 check turns green and the merge is allowed.
 
+## Protect the checks themselves
+
+A required check can still be rewritten by the pull request it judges.
+For the `pull_request` event, GitHub runs the workflow from the pull
+request's merge commit, so one change can edit a test, a script or the
+workflow and still report success. `AGENTS.md` asks agents not to do
+that. Nothing enforces it.
+
+`.github/CODEOWNERS` names an owner for the workflow, the scripts, the
+architecture tests, the build settings and `.editorconfig`. A pull
+request that changes one of them asks that owner for a review. To make
+the review mandatory, enable **Require review from Code Owners** in the
+ruleset, under **Require a pull request before merging**.
+
+Status: **not verified for this sample**, for the same reason as the
+ruleset. Two things to know before relying on it:
+
+- GitHub does not let the author of a pull request approve it. With one
+  maintainer, that maintainer's own changes to these paths cannot meet
+  the requirement without a second owner or a bypass.
+- GitHub reads `CODEOWNERS` from the base branch, so a pull request
+  cannot remove its own review request.
+
 ## What this does not cover
 
 - A ruleset guards merges into the target branch. It does not review the

@@ -1,0 +1,14 @@
+# The checks, and the settings that decide what passing means.
+#
+# A pull request that changes any of these asks the owner for a review.
+# The review becomes mandatory only when "Require review from Code
+# Owners" is enabled in the ruleset: see docs/required-checks.md.
+
+/.github/                             @jimmykurian
+/scripts/                             @jimmykurian
+/tests/WorkItems.ArchitectureTests/   @jimmykurian
+/tests/Directory.Build.props          @jimmykurian
+/Directory.Build.props                @jimmykurian
+/Directory.Packages.props             @jimmykurian
+/global.json                          @jimmykurian
+/.editorconfig                        @jimmykurian

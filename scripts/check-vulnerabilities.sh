@@ -4,7 +4,8 @@
 # does not signal findings through its exit code, so this script reads
 # the JSON report and sets the exit code itself.
 #
-# Needs a package source that serves vulnerability data (nuget.org).
+# Needs nuget.org as a package source. The script refuses to pass on a
+# report from any other source: see the guard below.
 set -euo pipefail
 
 report="$(mktemp)"
@@ -20,11 +21,15 @@ if [ "$problems" -gt 0 ]; then
   exit 2
 fi
 
-# A local folder source has no vulnerability data, so an empty report
-# from one proves nothing. Require at least one online source.
-online="$(jq '[.sources[]? | select(startswith("https://"))] | length' "$report")"
-if [ "$online" -eq 0 ]; then
-  echo "No online package source was consulted; cannot audit." >&2
+# An empty report proves nothing unless a source that serves
+# vulnerability data was consulted. A local folder has none, and a
+# private HTTPS feed may have none either, so require nuget.org.
+audit_source="https://api.nuget.org/"
+consulted="$(jq --arg s "$audit_source" \
+  '[.sources[]? | select(startswith($s))] | length' "$report")"
+if [ "$consulted" -eq 0 ]; then
+  echo "nuget.org was not consulted; cannot audit. Sources:" >&2
+  jq -r '.sources[]? | "  \(.)"' "$report" >&2
   exit 2
 fi
 
