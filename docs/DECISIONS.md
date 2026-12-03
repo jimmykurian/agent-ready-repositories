@@ -183,3 +183,20 @@ not added, so that the recorded test counts and CI evidence stay as they
 were observed. The gap is listed under "What is still only guidance" in
 `docs/validation-matrix.md`.
 
+## D20. The download is a copy without git history (2026-12-03)
+
+The ZIP that accompanies the article is an archive of `main`: tracked
+files only, no `.git` folder. That keeps build output, local settings
+and everything untracked out of it by construction.
+
+Two things need the history and so need a clone: the secret scan, and
+the tags `run-1-start` and `run-2-start`. The scan used to pass in such
+a folder, because gitleaks reports "no leaks found" after scanning zero
+commits. `scripts/check-secrets.sh` now exits 2 there.
+
+`.github/workflows/clean-room.yml` unpacks an archive of the commit into
+an empty folder and follows the README from the top: build, database,
+migration, every endpoint, tests, format check and the scripts. It runs
+by hand and on pull requests that change the README, the database setup,
+the scripts or the workflow itself.
+

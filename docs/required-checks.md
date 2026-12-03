@@ -27,6 +27,11 @@ Two other workflows also report a status on pull requests: `Label`
 (`.github/workflows/pr-assign-author.yml`). They are housekeeping, not
 checks of the code. Do not make them required.
 
+`README steps from an archive` (`.github/workflows/clean-room.yml`)
+runs only on pull requests that change the README, the database setup,
+the scripts or that workflow. Do not make it required either: a
+required check that never starts leaves a pull request waiting.
+
 ## Create the ruleset
 
 In the repository on GitHub: **Settings → Rules → Rulesets → New ruleset

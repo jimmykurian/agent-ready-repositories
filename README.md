@@ -180,6 +180,10 @@ The script has its own tests, which need only Bash and `jq`:
 ./scripts/test-check-vulnerabilities.sh
 ```
 
+The first scans git history. In a folder that has none, such as a ZIP
+of these files, it exits with code 2 and says there is nothing to scan.
+Clone the repository to run it.
+
 The same checks run in GitHub Actions (`.github/workflows/ci.yml`). To
 make them block merges, see `docs/required-checks.md`.
 
@@ -226,7 +230,9 @@ mkdir -p .claude && cp -R .agents/skills .claude/skills
 
 `docs/demonstration.md` records two real agent runs of one feature
 request. The tags `run-1-start` and `run-2-start` mark the commits they
-started from, and that file ends with the command to repeat one.
+started from, and that file ends with the command to repeat one. The
+tags are in the git repository only; a ZIP of the files does not have
+them.
 
 ## Stop and clean up
 
