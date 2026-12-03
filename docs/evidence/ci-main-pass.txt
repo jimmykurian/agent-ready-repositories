@@ -1,5 +1,5 @@
 # GitHub Actions run 43109574793, push to main, commit b9609b2, 2026-11-11.
-# Both jobs concluded "success". Excerpt of the job logs: timestamps, colour
+# Both jobs concluded "success". Excerpt of the job logs: timestamps, color
 # codes, blank lines, step environment blocks and the runner path prefix removed;
 # the gitleaks install step is left out. Nothing else changed.
 # "$ <command>" lines are the commands each step ran. The format step printed nothing.
