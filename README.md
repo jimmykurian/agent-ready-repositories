@@ -19,6 +19,11 @@ access to nuget.org. Only for repeating the agent runs in
 The sample was developed on macOS, and CI runs it on Ubuntu 24.04.
 Windows has not been tried. No cloud account is needed.
 
+`NuGet.Config` names nuget.org as the source of vulnerability data.
+`dotnet restore` and `dotnet build` fail with `NU1900` and `NU1905` when
+they cannot get that data, for example offline. To build without the
+audit, add `-p:NuGetAudit=false`.
+
 ## Set up
 
 Run everything from the repository root.
@@ -165,9 +170,15 @@ the second needs `jq` and access to nuget.org):
 ./scripts/check-vulnerabilities.sh
 ```
 
-The second exits with code 2, not 0, unless nuget.org was one of the
-sources it consulted. An empty report from a source with no
-vulnerability data proves nothing.
+The second exits with code 1 when it finds a vulnerable package and with
+code 2 when it cannot tell: no report, a report in an unexpected format,
+a report that lists problems, or one that did not consult nuget.org. An
+empty report from a source with no vulnerability data proves nothing.
+The script has its own tests, which need only Bash and `jq`:
+
+```bash
+./scripts/test-check-vulnerabilities.sh
+```
 
 The same checks run in GitHub Actions (`.github/workflows/ci.yml`). To
 make them block merges, see `docs/required-checks.md`.

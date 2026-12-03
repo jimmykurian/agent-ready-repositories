@@ -1,0 +1,30 @@
+# CI with a known-vulnerable package, after NuGet.Config named nuget.org
+# as the audit source and the vulnerability script was reworked.
+# Branch demo/vulnerable-package-audit-source (pull request 12, closed
+# without merging): pull request 11 plus Newtonsoft.Json 12.0.3.
+# Excerpts of the job logs on 2026-12-03 (UTC): timestamps and color
+# codes removed, and the runner's working directory removed from paths.
+
+## Run 47040369650, commit f0d77ed: restore auditing on
+
+Build and test:  failed at "Restore"
+Security checks: failed at "Restore"
+
+src/WorkItems.Domain/WorkItems.Domain.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr [WorkItems.slnx]
+
+The same error was reported for the Application, Infrastructure, unit
+test and integration test projects.
+
+## Run 47040491837, commit a158637: restore auditing turned off
+
+Build and test:  passed
+Security checks: failed at "Dependency vulnerability audit"
+
+Run ./scripts/check-vulnerabilities.sh
+Vulnerable packages found: 5
+  src/WorkItems.Application/WorkItems.Application.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+  src/WorkItems.Domain/WorkItems.Domain.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+  src/WorkItems.Infrastructure/WorkItems.Infrastructure.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+  tests/WorkItems.IntegrationTests/WorkItems.IntegrationTests.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+  tests/WorkItems.UnitTests/WorkItems.UnitTests.csproj: Newtonsoft.Json 12.0.3 High https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+Process completed with exit code 1.

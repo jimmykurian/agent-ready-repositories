@@ -98,9 +98,18 @@ offline.
 
 Changed 2026-12-02: the guard now requires nuget.org by name. An HTTPS
 feed can also lack vulnerability data, and the report gives no sign of
-it. `auditSources` in a `NuGet.Config` would make restore itself warn in
-that case (NU1905). It is not configured, because restore would then
-fail on any machine that cannot reach nuget.org.
+it.
+
+Changed again 2026-12-02: `NuGet.Config` names nuget.org under
+`auditSources`. Restore now fails when that source returns no
+vulnerability data (`NU1905`) or cannot be reached (`NU1900`), both seen
+locally. The cost is that restore and build fail on a machine that
+cannot reach nuget.org unless the audit is switched off with
+`-p:NuGetAudit=false`. The file sets no package source. The script also
+checks the report before trusting it: a failed command, text that is not
+JSON, missing fields, an unknown report version and listed problems all
+exit 2. `scripts/test-check-vulnerabilities.sh` runs those cases against
+saved reports, in CI as well.
 
 ## D17. Concurrent completion is a stated limit, not fixed (2026-11-11)
 
