@@ -1,0 +1,100 @@
+# The README followed from the top in a copy of the repository with no
+# git history, as a reader of the ZIP download has it.
+#
+# Run locally on 2026-12-03 (macOS, .NET SDK 10.0.203, Docker 29.7.2)
+# from `git archive` of commit 474b2c5, unpacked into an empty temporary
+# folder: 93 files, no .git folder, no .env, no build output.
+#
+# This machine cannot reach nuget.org, so four things differed from the
+# README. They are the reason .github/workflows/clean-room.yml exists: it
+# runs the same steps, unchanged, on a machine that can.
+#   - Packages and the dotnet-ef tool were restored from the local package
+#     cache only. That override also bypasses the audit source.
+#   - The database ran under a separate compose project name and on port
+#     55432, so that the developer's own database was not touched.
+#   - The connection string was passed in the environment variable
+#     ConnectionStrings__WorkItems instead of user-secrets, for the same
+#     reason.
+#   - check-vulnerabilities.sh could not reach nuget.org (last line).
+
+dotnet --version                     10.0.203
+dotnet tool restore                  Restore was successful.
+dotnet build                         0 Warning(s), 0 Error(s)
+docker compose up -d --wait          container Healthy
+dotnet ef database update            Done.
+
+GET  /health                               200 Healthy
+POST /work-items                           201
+POST /work-items, blank title              400
+POST /work-items, unreadable body          400
+GET  /work-items/{id}                      200
+GET  /work-items                           200, 1 item
+POST /work-items/{id}/complete             200, status Completed, completedAtUtc set
+the same request again                     200, identical body
+POST /work-items/{unknown id}/complete     404
+POST /work-items/not-a-guid/complete       404
+GET  /work-items/{unknown id}              404
+GET  /openapi/v1.json                      200, lists /work-items/{id}/complete
+
+dotnet test                          total: 44, failed: 0, succeeded: 44, skipped: 0
+dotnet format --verify-no-changes    exit code 0
+./scripts/test-check-vulnerabilities.sh    11 of 11 as expected
+
+## The secret scan in a folder with no git history
+
+Before this change, in the same folder:
+
+$ ./scripts/check-secrets.sh
+INF 0 commits scanned.
+INF scanned ~0 bytes (0) in 39.4ms
+INF no leaks found
+exit code: 0
+
+After it:
+
+$ ./scripts/check-secrets.sh
+This folder is not a git repository; there is no history to scan.
+exit code: 2
+
+And in a new repository with no commits:
+
+$ ./scripts/check-secrets.sh
+This repository has no commits; there is no history to scan.
+exit code: 2
+
+## The vulnerability script on this machine
+
+$ ./scripts/check-vulnerabilities.sh
+The vulnerability report could not be produced:
+error: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+exit code: 2
+
+## The same steps in CI, unchanged
+
+Run 47158245019 of .github/workflows/clean-room.yml on 2026-12-03, in
+this public repository, on pull request 3 (commit 7e5dfa1), on an
+Ubuntu 24.04 runner that can reach nuget.org. Every step succeeded:
+tool restore, build (0 warnings, 0 errors), database, user-secrets,
+migration, the requests below, 44 tests, the format check, the
+vulnerability script ("No vulnerable packages found.") and its tests.
+Excerpt of the log, with the host removed from the request lines:
+
+200  /health
+201  -X POST /work-items -H Content-Type: application/json -d {"title":"Clean-room check"}
+400  -X POST /work-items -H Content-Type: application/json -d {"title":" "}
+400  -X POST /work-items -H Content-Type: application/json -d {not json
+200  /work-items/01a23cde-cbc8-7541-baef-b645e6c1e13b
+200  /work-items
+200  -X POST /work-items/01a23cde-cbc8-7541-baef-b645e6c1e13b/complete
+200  -X POST /work-items/01a23cde-cbc8-7541-baef-b645e6c1e13b/complete
+404  -X POST /work-items/01a1cc37-e433-7ac0-b3bc-f8eda28a3f50/complete
+404  -X POST /work-items/not-a-guid/complete
+404  /work-items/01a1cc37-e433-7ac0-b3bc-f8eda28a3f50
+200  /openapi/v1.json
+
+The second completion returned a body identical to the first (the job
+compares the two).
+
+$ ./scripts/check-secrets.sh
+This folder is not a git repository; there is no history to scan.
+exit code: 2

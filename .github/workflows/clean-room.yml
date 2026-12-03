@@ -1,0 +1,127 @@
+name: Clean room
+
+# Follows the README from the top in a copy of the repository that has no
+# git history, which is what a reader of the ZIP download gets. Run it by
+# hand from the Actions tab. It also runs on a pull request that changes
+# this file, the README, the database setup or the scripts.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/clean-room.yml"
+      - "README.md"
+      - "docker-compose.yml"
+      - ".env.example"
+      - "scripts/**"
+
+# The job can read the repository and nothing else.
+permissions:
+  contents: read
+
+jobs:
+  from-archive:
+    name: README steps from an archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Archive the commit and unpack it outside the checkout
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/sample.zip" HEAD
+          unzip -q "$RUNNER_TEMP/sample.zip" -d "$RUNNER_TEMP/sample"
+          test ! -e "$RUNNER_TEMP/sample/.git"
+
+      - name: Restore the tool and build
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          dotnet tool restore
+          dotnet build
+
+      - name: Set up the database
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          password="$(openssl rand -hex 16)"
+          cp .env.example .env
+          sed -i "s/change-me/$password/" .env
+          docker compose up -d --wait
+          cs="Host=localhost;Port=5432;Database=workitems"
+          cs="$cs;Username=workitems;Password=$password"
+          dotnet user-secrets set "ConnectionStrings:WorkItems" "$cs" \
+            --project src/WorkItems.Api
+          dotnet ef database update \
+            --project src/WorkItems.Infrastructure \
+            --startup-project src/WorkItems.Api
+
+      - name: Run the API and call each endpoint
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          dotnet run --project src/WorkItems.Api --no-build \
+            > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -sf http://localhost:5080/health > /dev/null && break
+            sleep 1
+          done
+
+          base=http://localhost:5080
+          body="$RUNNER_TEMP/body.json"
+          json=(-H "Content-Type: application/json")
+          unknown=01a1cc37-e433-7ac0-b3bc-f8eda28a3f50
+          expect() {
+            local want="$1" got
+            shift
+            got="$(curl -s -o "$body" -w '%{http_code}' "$@")"
+            echo "$got  $*"
+            [ "$got" = "$want" ]
+          }
+
+          expect 200 "$base/health"
+          expect 201 -X POST "$base/work-items" "${json[@]}" \
+            -d '{"title":"Clean-room check"}'
+          id="$(jq -r .id "$body")"
+          expect 400 -X POST "$base/work-items" "${json[@]}" -d '{"title":" "}'
+          expect 400 -X POST "$base/work-items" "${json[@]}" -d '{not json'
+          expect 200 "$base/work-items/$id"
+          expect 200 "$base/work-items"
+          expect 200 -X POST "$base/work-items/$id/complete"
+          cp "$body" "$RUNNER_TEMP/first.json"
+          expect 200 -X POST "$base/work-items/$id/complete"
+          cmp "$body" "$RUNNER_TEMP/first.json"
+          expect 404 -X POST "$base/work-items/$unknown/complete"
+          expect 404 -X POST "$base/work-items/not-a-guid/complete"
+          expect 404 "$base/work-items/$unknown"
+          expect 200 "$base/openapi/v1.json"
+
+      - name: Show the API log if a step failed
+        if: failure()
+        run: cat "$RUNNER_TEMP/api.log" || true
+
+      - name: Tests
+        working-directory: ${{ runner.temp }}/sample
+        run: dotnet test
+
+      - name: Formatting and code style
+        working-directory: ${{ runner.temp }}/sample
+        run: dotnet format --verify-no-changes
+
+      - name: Vulnerability script and its tests
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          ./scripts/test-check-vulnerabilities.sh
+          ./scripts/check-vulnerabilities.sh
+
+      - name: The secret scan refuses a folder with no history
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          code=0
+          ./scripts/check-secrets.sh || code=$?
+          echo "exit code: $code"
+          [ "$code" -eq 2 ]
