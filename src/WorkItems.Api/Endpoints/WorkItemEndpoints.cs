@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using WorkItems.Application;
+using WorkItems.Infrastructure.Persistence;
 
 namespace WorkItems.Api.Endpoints;
 
@@ -31,6 +32,10 @@ internal static class WorkItemEndpoints
         group.MapGet("/", ListAsync)
             .WithName("ListWorkItems")
             .WithSummary("Lists work items, oldest first.");
+
+        // Violation: reads the database directly from the endpoint.
+        group.MapGet("/count", (WorkItemsDbContext dbContext) =>
+            TypedResults.Ok(dbContext.WorkItems.Count()));
 
         return app;
     }
