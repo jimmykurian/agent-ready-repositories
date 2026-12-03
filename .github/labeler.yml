@@ -68,6 +68,9 @@ security:
       - any-glob-to-any-file:
           - "scripts/check-secrets.sh"
           - "scripts/check-vulnerabilities.sh"
+          - "scripts/test-check-vulnerabilities.sh"
+          - "scripts/fixtures/**"
+          - "NuGet.Config"
 
 configuration:
   - changed-files:

@@ -10,5 +10,6 @@
 /tests/Directory.Build.props          @jimmykurian
 /Directory.Build.props                @jimmykurian
 /Directory.Packages.props             @jimmykurian
+/NuGet.Config                         @jimmykurian
 /global.json                          @jimmykurian
 /.editorconfig                        @jimmykurian

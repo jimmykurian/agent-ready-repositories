@@ -73,6 +73,9 @@ jobs:
       - name: Restore
         run: dotnet restore
 
+      - name: Test the vulnerability script
+        run: ./scripts/test-check-vulnerabilities.sh
+
       - name: Dependency vulnerability audit
         run: ./scripts/check-vulnerabilities.sh
 
