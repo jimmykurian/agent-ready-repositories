@@ -4,6 +4,9 @@ This records two real runs of the same feature request. Nothing here is
 reconstructed or edited for effect. Where something went wrong, it is
 listed.
 
+Pull request numbers in this document refer to the private repository
+the sample was developed in. They do not exist in this public one.
+
 - **Run 1** used the original layout: `CLAUDE.md` plus skills in
   `.claude/skills/`. Its code is what was merged to `main`.
 - **Run 2** used the tool-neutral layout the repository has now:

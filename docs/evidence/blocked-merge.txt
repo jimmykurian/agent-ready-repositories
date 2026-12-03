@@ -1,0 +1,38 @@
+# A failing required check blocks the merge, and a passing one allows it.
+# Public repository jimmykurian/agent-ready-repositories, 2026-12-03.
+#
+# Ruleset "Protect main" (id 28675222): active, targets the default
+# branch, requires a pull request before merging and the status checks
+# "Build and test" and "Security checks". Its bypass list is empty.
+#
+# The merge state lines are the mergeable and mergeStateStatus fields
+# that `gh pr view 1 --json mergeable,mergeStateStatus` returned.
+
+## Pull request 1, commit 19a84ca: docs/evidence/boundary-violation.patch applied
+
+CI run 47154591501:
+  Build and test:  failed at "Architecture tests"
+  Security checks: passed
+
+mergeable: MERGEABLE
+mergeStateStatus: BLOCKED
+
+$ gh pr merge 1 --squash
+X Pull request jimmykurian/agent-ready-repositories#1 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+
+The pull request stayed open and main stayed at e649982. The --admin
+flag was not tried.
+
+## The same pull request, commit 9f4266f: the patch reversed
+
+CI run 47155225623:
+  Build and test:  passed
+  Security checks: passed
+
+mergeable: MERGEABLE
+mergeStateStatus: CLEAN
+
+The pull request was then closed without merging. Its two commits cancel
+out.
