@@ -4,6 +4,9 @@ This records two real runs of the same feature request. Nothing here is
 reconstructed or edited for effect. Where something went wrong, it is
 listed.
 
+Pull request numbers in this document refer to the private repository
+the sample was developed in. They do not exist in this public one.
+
 - **Run 1** used the original layout: `CLAUDE.md` plus skills in
   `.claude/skills/`. Its code is what was merged to `main`.
 - **Run 2** used the tool-neutral layout the repository has now:
@@ -113,7 +116,7 @@ to run the API, yet it wrote a sample
 shape was right; the values were made up. Build, format and every test
 passed with it in place. It was caught by reading the diff, not by
 any automated check. The reader was the Claude Code session that built
-the repository, not yet the author. It was replaced with the real response from the verification run above, in the
+the repository, not the author. It was replaced with the real response from the verification run above, in the
 commit after `2c68b7a`.
 
 **The concurrency gap is real and untested.** The agent reported it
@@ -130,13 +133,14 @@ and the author.
 | Step | Headless agent | Reviewing session | Author |
 | --- | --- | --- | --- |
 | Response semantics (D11) | followed the written decision | proposed them | chose and approved them before the run |
-| Design, code and 12 tests | wrote them, guided by the skill | read the diff | review pending |
+| Design, code and 12 tests | wrote them, guided by the skill | read the diff | reviewed them afterward |
 | Running the checks | build, format, tests | re-ran all three and called the live API | |
 | Catching the invented sample | did not | caught and corrected it | |
 | Commit, push, pull request | did not | did, on the author's instruction | approved creating the private repository |
 | Merge | not permitted | did not | squash-merged pull request 4 |
 
-The author has not yet reviewed this document or the feature diff.
+The author has since reviewed this document and the feature diff, and
+confirmed it on 2026-12-03.
 
 ## Run 2: the tool-neutral layout
 
@@ -233,7 +237,7 @@ layout. Run 2 also differs from Run 1 by one added rule in `AGENTS.md`
 invented sample cannot be credited to the layout, and one run cannot
 credit it to the rule either.
 
-The author has not yet reviewed Run 2.
+The author has since reviewed Run 2, and confirmed it on 2026-12-03.
 
 ## Repeating a run
 

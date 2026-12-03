@@ -170,8 +170,9 @@ in two ways, the layout and this rule.
 `.github/CODEOWNERS` names an owner for the workflow, the scripts, the
 architecture tests, the build settings and `.editorconfig`. A change can
 otherwise edit the checks that judge it, and only `AGENTS.md` says not
-to. Making the owner's review mandatory needs a ruleset, which this
-private repository cannot create, so that part is not verified
+to. Making the owner's review mandatory is a ruleset option. It is not
+switched on: GitHub does not let a pull request's author approve it, and
+this repository has one maintainer. That part is therefore not verified
 (`docs/required-checks.md`).
 
 Rule 2 in `AGENTS.md` says endpoints never use a repository. The

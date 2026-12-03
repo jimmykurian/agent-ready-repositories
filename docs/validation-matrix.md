@@ -4,8 +4,9 @@ Each row ties a claim to the check that enforces it and to what was
 really observed. "Real result" was observed locally on 2026-11-11
 (macOS, .NET SDK 10.0.203) unless marked otherwise. Where the evidence
 for a local result is a CI log, the same check gave the same result in
-that run. CI results are from the private repository
-`jimmykurian/agent-ready-repositories`; run numbers identify them.
+that run. CI results are from the private repository the sample was
+developed in, unless a row names this public one. Its pull request and
+run numbers identify them; they do not exist in this repository.
 
 | Claim | Enforcement or test | Command | Expected result | Real result | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -30,7 +31,7 @@ that run. CI results are from the private repository
 | CI runs every check above on pull requests and pushes to `main` | `.github/workflows/ci.yml` | GitHub Actions, pull request 1 | both jobs green | Run 43092235771 (before the history rewrite) and run 43100749302 on commit `80eff05`: `Build and test` passed (15 unit, 5 architecture, 12 integration), `Security checks` passed | GitHub Actions runs 43092235771, 43100749302 |
 | CI passes with the completion feature | `.github/workflows/ci.yml` | GitHub Actions, pull request 4 | both jobs green | Run 43093718501 (before the history rewrite) and run 43100723470 on commit `41c17c4`: both jobs passed (21 unit, 5 architecture, 18 integration) | GitHub Actions runs 43093718501, 43100723470 |
 | A boundary violation fails CI | Architecture tests step in `Build and test` | CI on branch `demo/boundary-violation` (pull request 2) | job fails | Run 43092587869: `Build and test` failed at "Architecture tests", exit code 2; `Security checks` passed | `docs/evidence/ci-boundary-violation-fail.txt` |
-| A failing check blocks a merge | GitHub ruleset requiring the two CI status checks | see `docs/required-checks.md` | merge blocked | **Not verified.** GitHub refused to create the ruleset: "Upgrade to GitHub Pro or make this repository public to enable this feature." | none |
+| A failing check blocks a merge | GitHub ruleset requiring the two CI status checks | see `docs/required-checks.md` | merge blocked | In this public repository on 2026-12-03, pull request 1 with the boundary-violation patch: `Build and test` failed (run 47154591501), merge state `BLOCKED`, and `gh pr merge` was refused: "the base branch policy prohibits the merge". With the patch reversed: both jobs passed (run 47155225623), merge state `CLEAN` | `docs/evidence/blocked-merge.txt` |
 
 ## What is still only guidance
 

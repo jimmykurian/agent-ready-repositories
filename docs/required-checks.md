@@ -6,11 +6,11 @@ repository says the checks are required. That is done with a ruleset
 (or classic branch protection), which is repository configuration, not
 a file in this repository.
 
-Status: **not verified for this sample.** On 2026-11-11 GitHub refused
-to create the ruleset on the private repository: "Upgrade to GitHub Pro
-or make this repository public to enable this feature." The steps below
-follow GitHub's documentation and have not been exercised here. Without
-a ruleset, the failing demo pull requests could have been merged.
+Status: **verified on 2026-12-03** in this public repository. The sample
+was developed in a private repository on GitHub's free plan, where
+GitHub refused to create a ruleset: "Upgrade to GitHub Pro or make this
+repository public to enable this feature." The ruleset described below
+is now active on `main`, and "Confirm it works" records what happened.
 
 ## The two status checks
 
@@ -49,6 +49,13 @@ Open a pull request that applies `docs/evidence/boundary-violation.patch`.
 merge button should be blocked. Revert the patch on the branch; the
 check turns green and the merge is allowed.
 
+This was done on 2026-12-03, in pull request 1 of this repository.
+`Build and test` failed at "Architecture tests", GitHub reported the
+pull request as blocked, and `gh pr merge` was refused: "the base branch
+policy prohibits the merge". After the patch was reversed, both jobs
+passed and the merge was allowed. The pull request was closed without
+merging. The output is in `docs/evidence/blocked-merge.txt`.
+
 ## Protect the checks themselves
 
 A required check can still be rewritten by the pull request it judges.
@@ -63,8 +70,9 @@ request that changes one of them asks that owner for a review. To make
 the review mandatory, enable **Require review from Code Owners** in the
 ruleset, under **Require a pull request before merging**.
 
-Status: **not verified for this sample**, for the same reason as the
-ruleset. Two things to know before relying on it:
+Status: **not verified for this sample.** The ruleset on `main` does not
+require code owner review, for the first reason below. Two things to
+know before relying on it:
 
 - GitHub does not let the author of a pull request approve it. With one
   maintainer, that maintainer's own changes to these paths cannot meet
